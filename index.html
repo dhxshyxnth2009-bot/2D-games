@@ -1,0 +1,2953 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ABYSSAL VOYAGER — Deep Sea Expedition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-abyss: #030914;
+            --panel-bg: rgba(7, 20, 38, 0.86);
+            --panel-border: rgba(56, 189, 248, 0.32);
+            --accent-cyan: #38bdf8;
+            --accent-teal: #2dd4bf;
+            --accent-amber: #fbbf24;
+            --accent-coral: #fb7185;
+            --accent-purple: #c084fc;
+            --text-main: #f0f9ff;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-abyss);
+            color: var(--text-main);
+            font-family: 'Exo 2', sans-serif;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        canvas#gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* HUD Layer */
+        #hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: none;
+            padding: 14px;
+            z-index: 10;
+        }
+
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hud-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            backdrop-filter: blur(8px);
+            border-radius: 12px;
+            padding: 10px 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Status Bars */
+        .vitals-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 220px;
+        }
+
+        .bar-row {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 99px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.15s ease-out;
+        }
+
+        .fill-hull {
+            background: linear-gradient(90deg, #ef4444, #2dd4bf);
+        }
+
+        .fill-o2 {
+            background: linear-gradient(90deg, #0284c7, #38bdf8);
+        }
+
+        .fill-fuel {
+            background: linear-gradient(90deg, #d97706, #fbbf24);
+        }
+
+        .fill-sonar {
+            background: linear-gradient(90deg, #7c3aed, #c084fc);
+        }
+
+        /* Objective & Score Box */
+        .mission-box {
+            text-align: center;
+            max-width: 340px;
+            flex: 1;
+        }
+
+        .level-tag {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--accent-teal);
+            text-transform: uppercase;
+        }
+
+        .objective-text {
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 2px;
+            color: #fff;
+        }
+
+        .stats-strip {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--accent-amber);
+        }
+
+        /* Top Right Controls & Radar */
+        .hud-right {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .hud-btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            pointer-events: auto;
+        }
+
+        .icon-btn {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 8px 11px;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(14, 42, 77, 0.95);
+            transform: translateY(-1px);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.96);
+        }
+
+        #minimapCanvas {
+            width: 132px;
+            height: 132px;
+            border-radius: 12px;
+            border: 1px solid var(--panel-border);
+            background: rgba(3, 12, 26, 0.88);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Context Interaction Prompt */
+        #interact-prompt {
+            position: absolute;
+            bottom: 115px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(6, 24, 44, 0.92);
+            border: 1px solid var(--accent-teal);
+            color: #fff;
+            padding: 9px 18px;
+            border-radius: 99px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            box-shadow: 0 0 20px rgba(45, 212, 191, 0.35);
+            display: none;
+            pointer-events: auto;
+            cursor: pointer;
+            animation: pulseGlow 1.6s infinite;
+        }
+
+        @keyframes pulseGlow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 12px rgba(45, 212, 191, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 24px rgba(45, 212, 191, 0.7);
+            }
+        }
+
+        /* Screens / Modals Overlay */
+        .screen-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(6, 20, 40, 0.78) 0%, rgba(2, 7, 16, 0.93) 100%);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+            padding: 16px;
+        }
+
+        .modal-card {
+            background: linear-gradient(160deg, rgba(10, 28, 52, 0.96), rgba(5, 14, 28, 0.98));
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            border-radius: 18px;
+            padding: 26px;
+            max-width: 680px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .game-title {
+            font-size: clamp(28px, 5vw, 44px);
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            background: linear-gradient(135deg, #e0f2fe 10%, #38bdf8 50%, #2dd4bf 90%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .game-subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+
+        /* Level Cards Grid */
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .level-card {
+            background: rgba(15, 36, 66, 0.65);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 14px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .level-card:hover:not(.locked) {
+            border-color: var(--accent-teal);
+            transform: translateY(-3px);
+            background: rgba(20, 48, 86, 0.85);
+            box-shadow: 0 10px 25px rgba(45, 212, 191, 0.18);
+        }
+
+        .level-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .level-card .badge {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 99px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .badge-1 {
+            background: rgba(45, 212, 191, 0.2);
+            color: #2dd4bf;
+        }
+
+        .badge-2 {
+            background: rgba(56, 189, 248, 0.2);
+            color: #38bdf8;
+        }
+
+        .badge-3 {
+            background: rgba(192, 132, 252, 0.2);
+            color: #c084fc;
+        }
+
+        .level-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .level-card p {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Buttons */
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .btn {
+            padding: 11px 20px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #0d9488);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 20px rgba(13, 148, 136, 0.35);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.12);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(30, 58, 95, 0.65);
+            color: var(--text-main);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(40, 76, 122, 0.85);
+            border-color: var(--accent-cyan);
+        }
+
+        .btn-danger {
+            background: rgba(190, 18, 60, 0.35);
+            color: #fda4af;
+            border-color: rgba(244, 63, 94, 0.45);
+        }
+
+        .btn-danger:hover {
+            background: rgba(190, 18, 60, 0.55);
+        }
+
+        /* Upgrade Shop Grid */
+        .upgrade-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 10px;
+            margin: 16px 0;
+            text-align: left;
+        }
+
+        .upgrade-item {
+            background: rgba(12, 30, 56, 0.8);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upgrade-info h4 {
+            font-size: 14px;
+            color: #fff;
+        }
+
+        .upgrade-info p {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .upgrade-btn {
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid var(--accent-amber);
+            background: rgba(251, 191, 36, 0.15);
+            color: var(--accent-amber);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .upgrade-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .upgrade-btn:hover:not(:disabled) {
+            background: rgba(251, 191, 36, 0.3);
+        }
+
+        /* Achievements List */
+        .ach-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+            margin: 16px 0;
+            text-align: left;
+        }
+
+        .ach-card {
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.6);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ach-card.unlocked {
+            border-color: rgba(251, 191, 36, 0.5);
+            background: rgba(251, 191, 36, 0.08);
+        }
+
+        .ach-icon {
+            font-size: 22px;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        /* Achievement Toast */
+        #toast-container {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: linear-gradient(135deg, rgba(15, 38, 70, 0.96), rgba(8, 22, 42, 0.98));
+            border: 1px solid var(--accent-amber);
+            border-radius: 12px;
+            padding: 10px 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Mobile Touch Controls */
+        #touch-controls {
+            position: absolute;
+            bottom: 18px;
+            left: 18px;
+            right: 18px;
+            display: none;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .joystick-zone {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(15, 35, 65, 0.45);
+            border: 2px solid rgba(56, 189, 248, 0.35);
+            position: relative;
+            pointer-events: auto;
+        }
+
+        .joystick-knob {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
+            position: absolute;
+            top: 34px;
+            left: 34px;
+            pointer-events: none;
+        }
+
+        .touch-actions {
+            display: flex;
+            gap: 12px;
+            pointer-events: auto;
+        }
+
+        .touch-btn {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background: rgba(15, 35, 65, 0.7);
+            border: 2px solid rgba(45, 212, 191, 0.5);
+            color: #fff;
+            font-weight: 800;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        }
+
+        .touch-btn:active {
+            transform: scale(0.92);
+            background: rgba(45, 212, 191, 0.35);
+        }
+
+        @media (max-width: 768px) {
+            #minimapCanvas {
+                width: 96px;
+                height: 96px;
+            }
+
+            .vitals-group {
+                min-width: 165px;
+            }
+
+            .mission-box {
+                order: 3;
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Active Gameplay HUD -->
+        <div id="hud">
+            <div class="hud-top">
+                <!-- Vitals -->
+                <div class="hud-panel vitals-group">
+                    <div class="bar-row">
+                        <div class="bar-label"><span>HULL INTEGRITY</span><span id="hud-hull-val">100%</span></div>
+                        <div class="bar-track">
+                            <div id="hud-hull-bar" class="bar-fill fill-hull" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="bar-row" id="row-o2">
+                        <div class="bar-label"><span>OXYGEN SUPPLY</span><span id="hud-o2-val">100%</span></div>
+                        <div class="bar-track">
+                            <div id="hud-o2-bar" class="bar-fill fill-o2" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="bar-row" id="row-fuel">
+                        <div class="bar-label"><span>REACTOR FUEL</span><span id="hud-fuel-val">100%</span></div>
+                        <div class="bar-track">
+                            <div id="hud-fuel-bar" class="bar-fill fill-fuel" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="bar-row">
+                        <div class="bar-label"><span>SONAR / PULSE</span><span id="hud-sonar-val">READY</span></div>
+                        <div class="bar-track">
+                            <div id="hud-sonar-bar" class="bar-fill fill-sonar" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mission Tracker -->
+                <div class="hud-panel mission-box">
+                    <div class="level-tag" id="hud-level-name">SECTOR 01 // SHALLOW OCEAN</div>
+                    <div class="objective-text" id="hud-objective">Collect 10 Coral Pearls (0/10)</div>
+                    <div class="stats-strip">
+                        <span id="hud-resources">CARGO: 0/10</span>
+                        <span id="hud-credits">SCRAP: 0</span>
+                        <span id="hud-score">SCORE: 0</span>
+                    </div>
+                </div>
+
+                <!-- Minimap & Action Buttons -->
+                <div class="hud-right">
+                    <div class="hud-btn-group">
+                        <button class="icon-btn" id="btn-pause" title="Pause (P)">⏸ PAUSE</button>
+                        <button class="icon-btn" id="btn-sonar-hud" title="Sonar Pulse (Space)">📡 SONAR</button>
+                        <button class="icon-btn" id="btn-audio-hud" title="Toggle Audio">🔊 AUDIO</button>
+                    </div>
+                    <canvas id="minimapCanvas" width="140" height="140"></canvas>
+                </div>
+            </div>
+
+            <!-- Interactive Station Prompt -->
+            <div id="interact-prompt">PRESS [E] OR TAP TO DOCK AT REPAIR & UPGRADE STATION</div>
+
+            <!-- Mobile Virtual Controls -->
+            <div id="touch-controls">
+                <div class="joystick-zone" id="joystick-zone">
+                    <div class="joystick-knob" id="joystick-knob"></div>
+                </div>
+                <div class="touch-actions">
+                    <button class="touch-btn" id="touch-sonar">SONAR<br>PULSE</button>
+                    <button class="touch-btn" id="touch-dock">DOCK /<br>USE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Menu Overlay -->
+        <div class="screen-overlay" id="screen-menu">
+            <div class="modal-card">
+                <div class="game-title">Abyssal Voyager</div>
+                <div class="game-subtitle">Deep-Sea Exploration & Resource Expedition</div>
+
+                <div class="level-grid" id="level-select-grid">
+                    <!-- Populated via JS -->
+                </div>
+
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+                    <strong>CONTROLS:</strong> WASD / Arrow Keys to Pilot &bull; SPACE for Sonar Pulse (Reveals Nodes &
+                    Stuns Creatures) &bull; E to Dock/Upgrade &bull; P to Pause
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" id="btn-play-continue">LAUNCH EXPEDITION</button>
+                    <button class="btn btn-secondary" id="btn-open-achievements">🏆 ACHIEVEMENTS (<span
+                            id="menu-ach-count">0/6</span>)</button>
+                    <button class="btn btn-secondary" id="btn-menu-audio">🔊 SOUND: ON</button>
+                    <button class="btn btn-danger" id="btn-reset-save">RESET SAVE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Level Briefing Modal -->
+        <div class="screen-overlay" id="screen-briefing" style="display: none;">
+            <div class="modal-card" style="max-width: 520px;">
+                <div class="level-tag" id="brief-tag">SECTOR 01</div>
+                <h2 id="brief-title" style="font-size: 26px; margin: 6px 0 12px;">Shallow Ocean</h2>
+                <p id="brief-desc"
+                    style="color: var(--text-muted); font-size: 14px; line-height: 1.6; margin-bottom: 16px;"></p>
+                <div id="brief-bullets"
+                    style="text-align: left; background: rgba(15, 35, 65, 0.6); padding: 14px; border-radius: 12px; font-size: 13px; line-height: 1.7; margin-bottom: 18px;">
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" id="btn-start-level">DIVE NOW</button>
+                    <button class="btn btn-secondary" id="btn-brief-back">BACK TO MENU</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Repair & Upgrade Station Modal -->
+        <div class="screen-overlay" id="screen-dock" style="display: none;">
+            <div class="modal-card">
+                <div class="level-tag">SUB-AQUATIC ENGINEERING BAY</div>
+                <h2 style="font-size: 24px; margin: 4px 0;">Research & Repair Station</h2>
+                <p
+                    style="color: var(--accent-amber); font-family: 'JetBrains Mono', monospace; font-size: 14px; margin-bottom: 12px;">
+                    AVAILABLE SCRAP CREDITS: <span id="dock-credits">0</span>
+                </p>
+
+                <div class="upgrade-grid" id="dock-items">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" id="btn-undock">UNDOCK & RESUME MISSION</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="screen-overlay" id="screen-pause" style="display: none;">
+            <div class="modal-card" style="max-width: 400px;">
+                <h2 style="font-size: 26px; margin-bottom: 8px;">EXPEDITION PAUSED</h2>
+                <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">Submarine systems holding
+                    depth.</p>
+                <div class="btn-row" style="flex-direction: column;">
+                    <button class="btn btn-primary" id="btn-resume">RESUME DIVE</button>
+                    <button class="btn btn-secondary" id="btn-restart-level">RESTART SECTOR</button>
+                    <button class="btn btn-danger" id="btn-quit-menu">ABORT TO MAIN MENU</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Level Victory Overlay -->
+        <div class="screen-overlay" id="screen-victory" style="display: none;">
+            <div class="modal-card" style="max-width: 480px;">
+                <div class="level-tag" style="color: var(--accent-teal);">OBJECTIVE COMPLETE</div>
+                <h2 id="victory-title" style="font-size: 28px; margin: 6px 0 12px;">Sector Cleared!</h2>
+                <div id="victory-stats"
+                    style="background: rgba(15, 35, 65, 0.65); border-radius: 12px; padding: 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.8; margin-bottom: 18px; text-align: left;">
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" id="btn-next-level">NEXT SECTOR</button>
+                    <button class="btn btn-secondary" id="btn-victory-menu">MAIN MENU</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="screen-overlay" id="screen-gameover" style="display: none;">
+            <div class="modal-card" style="max-width: 460px; border-color: rgba(244, 63, 94, 0.5);">
+                <div class="level-tag" style="color: var(--accent-coral);">CRITICAL FAILURE</div>
+                <h2 id="gameover-title" style="font-size: 28px; margin: 6px 0 8px;">Submarine Lost</h2>
+                <p id="gameover-reason" style="color: #fda4af; font-size: 14px; margin-bottom: 18px;">Hull integrity
+                    compromised.</p>
+                <div class="btn-row">
+                    <button class="btn btn-primary" id="btn-retry-level">RETRY SECTOR</button>
+                    <button class="btn btn-secondary" id="btn-gameover-menu">MAIN MENU</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Achievements Modal -->
+        <div class="screen-overlay" id="screen-achievements" style="display: none;">
+            <div class="modal-card">
+                <div class="level-tag">EXPEDITION LOGS</div>
+                <h2 style="font-size: 24px; margin: 4px 0 10px;">Career Achievements</h2>
+                <div class="ach-list" id="ach-list"></div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" id="btn-close-ach">CLOSE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Achievement Toast Container -->
+        <div id="toast-container"></div>
+    </div>
+
+    <script>
+        /**
+         * ABYSSAL VOYAGER — Complete 2D Underwater Adventure & Resource Management Game
+         * Modular Object-Oriented Architecture:
+         * 1. SoundEngine: Web Audio API procedural SFX & ambient ocean soundscape
+         * 2. StorageManager: LocalStorage persistence for progress, upgrades, credits, and achievements
+         * 3. LevelFactory: Distinct hand-crafted + procedural geometry, currents, enemies, and objectives for 3 levels
+         * 4. Submarine & Entities: Physics, spotlight cone, sonar pulse, Leviathan AI, Anglerfish, Jellyfish, Thermal Vents
+         * 5. GameEngine: Fixed-timestep update loop, multi-layer parallax & lighting renderer, minimap, and UI controller
+         */
+
+        // =========================================================================
+        // 1. PROCEDURAL WEB AUDIO ENGINE
+        // =========================================================================
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+                this.ambientGain = null;
+                this.ambientOsc = null;
+                this.initialized = false;
+            }
+
+            init() {
+                if (this.initialized) return;
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                    this.initialized = true;
+                    this.startAmbient();
+                } catch (e) {
+                    console.warn('Web Audio not supported:', e);
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                if (this.ambientGain && this.ctx) {
+                    this.ambientGain.gain.setTargetAtTime(this.enabled ? 0.045 : 0, this.ctx.currentTime, 0.2);
+                }
+                return this.enabled;
+            }
+
+            startAmbient() {
+                if (!this.ctx || this.ambientOsc) return;
+                const osc1 = this.ctx.createOscillator();
+                const osc2 = this.ctx.createOscillator();
+                const filter = this.ctx.createBiquadFilter();
+                const gain = this.ctx.createGain();
+
+                osc1.type = 'sine';
+                osc1.frequency.value = 58;
+                osc2.type = 'triangle';
+                osc2.frequency.value = 87;
+
+                filter.type = 'lowpass';
+                filter.frequency.value = 160;
+
+                gain.gain.value = this.enabled ? 0.045 : 0;
+
+                osc1.connect(filter);
+                osc2.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc1.start();
+                osc2.start();
+                this.ambientOsc = osc1;
+                this.ambientGain = gain;
+            }
+
+            playTone(freq, endFreq, duration, type = 'sine', vol = 0.15) {
+                if (!this.enabled || !this.ctx) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (endFreq) {
+                    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+                }
+
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            }
+
+            playSonar() {
+                this.playTone(980, 420, 0.9, 'sine', 0.18);
+                setTimeout(() => this.playTone(1320, 660, 0.7, 'sine', 0.08), 110);
+            }
+
+            playPickup(isRare = false) {
+                if (isRare) {
+                    this.playTone(523.25, 1046.5, 0.35, 'triangle', 0.18);
+                    setTimeout(() => this.playTone(783.99, 1567.98, 0.4, 'sine', 0.15), 90);
+                } else {
+                    this.playTone(440, 880, 0.22, 'sine', 0.14);
+                }
+            }
+
+            playDamage() {
+                this.playTone(150, 42, 0.35, 'sawtooth', 0.22);
+            }
+
+            playUpgrade() {
+                this.playTone(330, 660, 0.25, 'triangle', 0.16);
+                setTimeout(() => this.playTone(495, 990, 0.3, 'triangle', 0.16), 100);
+            }
+
+            playVictory() {
+                const notes = [440, 554.37, 659.25, 880];
+                notes.forEach((n, i) => {
+                    setTimeout(() => this.playTone(n, n * 1.02, 0.4, 'triangle', 0.16), i * 110);
+                });
+            }
+
+            playAlarm() {
+                this.playTone(280, 190, 0.45, 'sawtooth', 0.16);
+            }
+        }
+
+        // =========================================================================
+        // 2. SAVE & ACHIEVEMENT PERSISTENCE MANAGER
+        // =========================================================================
+        const ACHIEVEMENTS_DEF = [
+            { id: 'first_dive', icon: '🌊', title: 'First Dive', desc: 'Complete Sector 1: Shallow Ocean.' },
+            { id: 'deep_explorer', icon: '🔦', title: 'Deep Explorer', desc: 'Reach the Research Station in Sector 2.' },
+            { id: 'abyss_survivor', icon: '👑', title: 'Abyssal Survivor', desc: 'Recover the Ancient Core & escape Sector 3.' },
+            { id: 'master_collector', icon: '💎', title: 'Master Collector', desc: 'Collect 50 total resources across dives.' },
+            { id: 'untouchable', icon: '🛡️', title: 'Untouchable', desc: 'Complete any level without taking hull damage.' },
+            { id: 'fully_upgraded', icon: '⚙️', title: 'Chief Engineer', desc: 'Purchase at least 3 submarine upgrades.' }
+        ];
+
+        class SaveManager {
+            constructor() {
+                this.key = 'abyssal_voyager_save_v1';
+                this.data = this.load();
+            }
+
+            getDefault() {
+                return {
+                    unlockedLevel: 1,
+                    credits: 40,
+                    totalScore: 0,
+                    totalCollected: 0,
+                    upgrades: {
+                        hull: 0,      // +25 max hull per level
+                        fuel: 0,      // +25 max fuel & efficiency per level
+                        oxygen: 0,    // +25 max O2 per level
+                        sonar: 0      // +25% sonar radius & spotlight range
+                    },
+                    achievements: []
+                };
+            }
+
+            load() {
+                try {
+                    const raw = localStorage.getItem(this.key);
+                    if (!raw) return this.getDefault();
+                    return Object.assign(this.getDefault(), JSON.parse(raw));
+                } catch {
+                    return this.getDefault();
+                }
+            }
+
+            save() {
+                try {
+                    localStorage.setItem(this.key, JSON.stringify(this.data));
+                } catch (e) {
+                    console.warn('Could not save progress:', e);
+                }
+            }
+
+            reset() {
+                this.data = this.getDefault();
+                this.save();
+            }
+
+            unlockAchievement(id, onUnlockCallback) {
+                if (!this.data.achievements.includes(id)) {
+                    this.data.achievements.push(id);
+                    this.save();
+                    const def = ACHIEVEMENTS_DEF.find(a => a.id === id);
+                    if (def && onUnlockCallback) onUnlockCallback(def);
+                }
+            }
+        }
+
+        // =========================================================================
+        // 3. LEVEL DEFINITIONS & WORLD GENERATOR
+        // =========================================================================
+        const LEVEL_METADATA = [
+            {
+                id: 1,
+                tag: 'SECTOR 01 // BEGINNER',
+                name: 'Shallow Ocean',
+                shortDesc: 'Sunlit coral reefs & kelp caves. Collect 10 Coral Pearls and reach the Extraction Buoy.',
+                briefDesc: 'Welcome aboard the DSV Nautilus. Navigate the sunlit coral caverns, gather 10 luminescent Coral Pearls, and ascend safely to the Extraction Buoy.',
+                bullets: [
+                    '• Objective: Collect 10 Coral Pearls and reach the Extraction Buoy.',
+                    '• Environment: Sunlit turquoise reef with gentle ocean currents.',
+                    '• Systems: Unlimited surface oxygen & fuel; practice steering and Sonar Pulse [SPACE].'
+                ]
+            },
+            {
+                id: 2,
+                tag: 'SECTOR 02 // INTERMEDIATE',
+                name: 'Deep Ocean',
+                shortDesc: 'Twilight trench with limited O2/Fuel, thermal vents, patrolling predators & Repair Stations.',
+                briefDesc: 'Descending into the Twilight Trench. Sunlight fades, pressure rises, and your reactor fuel and oxygen reserves are finite. Use Repair & Upgrade Stations wisely.',
+                bullets: [
+                    '• Objective: Collect 20 Manganese Nodules and dock at the Deep Research Station.',
+                    '• Hazards: Falling boulders, scalding thermal vents, Anglerfish & Electric Jellyfish.',
+                    '• Survival: Monitor Oxygen & Fuel. Press [E] near Repair Stations to refuel & upgrade.'
+                ]
+            },
+            {
+                id: 3,
+                tag: 'SECTOR 03 // ADVANCED',
+                name: 'Abyss Mission',
+                shortDesc: 'Sunken Atlantean ruins, ancient treasures, energy traps & the Abyssal Leviathan.',
+                briefDesc: 'The Hadal Ruins hold the Ancient Energy Core—guarded by a colossal Abyssal Leviathan. Collect 15 Ancient Relics, seize the Core, and escape to the extraction point!',
+                bullets: [
+                    '• Objective: Collect 15 Relics/Crystals, recover the Ancient Core, and escape!',
+                    '• Boss Hazard: Stunning the Abyssal Leviathan with Sonar Pulse [SPACE] buys critical time.',
+                    '• Warning: Extracting the Core triggers ruin collapse & Leviathan frenzy.'
+                ]
+            }
+        ];
+
+        class WorldBuilder {
+            static build(levelNum, saveUpgrades) {
+                if (levelNum === 1) return this.buildLevel1();
+                if (levelNum === 2) return this.buildLevel2();
+                return this.buildLevel3();
+            }
+
+            // LEVEL 1: SHALLOW OCEAN (Sunlit Reefs & Kelp Caves)
+            static buildLevel1() {
+                const width = 2600;
+                const height = 1700;
+                const obstacles = [];
+                const resources = [];
+                const currents = [];
+                const kelp = [];
+                const fishSchools = [];
+
+                // Perimeter reef walls
+                this.addPerimeterWalls(obstacles, width, height, 70);
+
+                // Hand-crafted reef pillars & cave arches
+                const rockCoords = [
+                    { x: 480, y: 350, r: 95 }, { x: 520, y: 510, r: 80 },
+                    { x: 920, y: 260, r: 110 }, { x: 960, y: 780, r: 125 },
+                    { x: 1080, y: 920, r: 90 }, { x: 1450, y: 420, r: 115 },
+                    { x: 1480, y: 1220, r: 130 }, { x: 1880, y: 650, r: 105 },
+                    { x: 1950, y: 1120, r: 95 }, { x: 640, y: 1240, r: 115 },
+                    { x: 1220, y: 1420, r: 90 }, { x: 2180, y: 420, r: 85 }
+                ];
+                rockCoords.forEach((c, idx) => {
+                    obstacles.push({
+                        x: c.x, y: c.y, r: c.r,
+                        type: idx % 2 === 0 ? 'coral_rock' : 'reef_stone',
+                        color: idx % 2 === 0 ? '#0f766e' : '#115e59',
+                        accent: idx % 3 === 0 ? '#fb7185' : '#2dd4bf'
+                    });
+                });
+
+                // Gentle ocean currents
+                currents.push(
+                    { x: 650, y: 620, w: 320, h: 160, vx: 65, vy: 0 },
+                    { x: 1550, y: 820, w: 340, h: 180, vx: 0, vy: -70 }
+                );
+
+                // 12 Coral Pearls (need 10)
+                const pearlSpots = [
+                    { x: 420, y: 720 }, { x: 740, y: 380 }, { x: 780, y: 980 },
+                    { x: 1180, y: 520 }, { x: 1250, y: 1120 }, { x: 1620, y: 280 },
+                    { x: 1680, y: 980 }, { x: 1720, y: 1420 }, { x: 2080, y: 840 },
+                    { x: 2240, y: 1280 }, { x: 420, y: 1380 }, { x: 2280, y: 620 }
+                ];
+                pearlSpots.forEach(p => {
+                    resources.push({
+                        x: p.x, y: p.y, r: 14,
+                        type: 'pearl',
+                        value: 10,
+                        collected: false,
+                        bobOffset: Math.random() * Math.PI * 2
+                    });
+                });
+
+                // Decorative swaying kelp
+                for (let i = 0; i < 45; i++) {
+                    kelp.push({
+                        x: 150 + Math.random() * (width - 300),
+                        y: height - 55,
+                        height: 90 + Math.random() * 140,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                // Ambient fish schools
+                for (let i = 0; i < 28; i++) {
+                    fishSchools.push({
+                        x: Math.random() * width,
+                        y: 150 + Math.random() * (height - 300),
+                        vx: (Math.random() > 0.5 ? 1 : -1) * (35 + Math.random() * 40),
+                        size: 5 + Math.random() * 5,
+                        hue: Math.random() > 0.5 ? '#fbbf24' : '#38bdf8'
+                    });
+                }
+
+                return {
+                    levelNum: 1,
+                    width,
+                    height,
+                    theme: 'shallow',
+                    ambientDarkness: 0.08,
+                    useVitals: false,
+                    targetResources: 10,
+                    spawn: { x: 220, y: 320 },
+                    exit: { x: 2340, y: 280, r: 65, label: 'EXTRACTION BUOY', active: false },
+                    obstacles,
+                    resources,
+                    currents,
+                    kelp,
+                    fishSchools,
+                    enemies: [],
+                    vents: [],
+                    boulders: [],
+                    stations: [],
+                    traps: [],
+                    leviathan: null,
+                    ancientCore: null
+                };
+            }
+
+            // LEVEL 2: DEEP OCEAN (Twilight Trench & Hydrothermal Vents)
+            static buildLevel2() {
+                const width = 3200;
+                const height = 2200;
+                const obstacles = [];
+                const resources = [];
+                const enemies = [];
+                const vents = [];
+                const boulders = [];
+                const stations = [];
+
+                this.addPerimeterWalls(obstacles, width, height, 80);
+
+                // Basalt trench formations
+                const trenchRocks = [
+                    { x: 560, y: 420, r: 120 }, { x: 620, y: 980, r: 135 },
+                    { x: 1080, y: 650, r: 110 }, { x: 1150, y: 1480, r: 145 },
+                    { x: 1620, y: 460, r: 130 }, { x: 1680, y: 1140, r: 120 },
+                    { x: 2150, y: 780, r: 140 }, { x: 2220, y: 1620, r: 130 },
+                    { x: 2680, y: 540, r: 115 }, { x: 2640, y: 1280, r: 125 },
+                    { x: 840, y: 1840, r: 110 }, { x: 1850, y: 1880, r: 120 }
+                ];
+                trenchRocks.forEach(c => {
+                    obstacles.push({
+                        x: c.x, y: c.y, r: c.r,
+                        type: 'basalt',
+                        color: '#1e293b',
+                        accent: '#38bdf8'
+                    });
+                });
+
+                // 24 Manganese Nodules (need 20)
+                const nodeSpots = [
+                    { x: 420, y: 680 }, { x: 460, y: 1350 }, { x: 780, y: 340 },
+                    { x: 850, y: 1220 }, { x: 920, y: 1620 }, { x: 1280, y: 380 },
+                    { x: 1340, y: 960 }, { x: 1420, y: 1780 }, { x: 1820, y: 320 },
+                    { x: 1880, y: 880 }, { x: 1920, y: 1440 }, { x: 2040, y: 1940 },
+                    { x: 2380, y: 420 }, { x: 2420, y: 1040 }, { x: 2460, y: 1840 },
+                    { x: 2860, y: 840 }, { x: 2920, y: 1560 }, { x: 2880, y: 1920 },
+                    { x: 640, y: 1680 }, { x: 1160, y: 1160 }, { x: 1580, y: 1480 },
+                    { x: 2180, y: 1220 }, { x: 2620, y: 920 }, { x: 1460, y: 660 }
+                ];
+                nodeSpots.forEach(p => {
+                    resources.push({
+                        x: p.x, y: p.y, r: 14,
+                        type: 'nodule',
+                        value: 15,
+                        collected: false,
+                        bobOffset: Math.random() * Math.PI * 2
+                    });
+                });
+
+                // Hydrothermal Vents (erupt periodically pushing & heating hull)
+                vents.push(
+                    { x: 760, y: 2110, height: 420, timer: 0, period: 4.5, active: false },
+                    { x: 1540, y: 2110, height: 480, timer: 1.8, period: 4.2, active: false },
+                    { x: 2340, y: 2110, height: 450, timer: 3.1, period: 4.8, active: false }
+                );
+
+                // Falling Trench Boulders (respawn at top of trench lanes)
+                [960, 1760, 2520].forEach((bx, idx) => {
+                    boulders.push({
+                        x: bx,
+                        y: 150 + idx * 450,
+                        vy: 135 + idx * 20,
+                        r: 26,
+                        rot: 0
+                    });
+                });
+
+                // Patrolling Anglerfish & Electric Jellyfish
+                enemies.push(
+                    { type: 'angler', x: 920, y: 480, startX: 820, endX: 1360, vx: 95, vy: 0, r: 26, stunTimer: 0 },
+                    { type: 'angler', x: 1980, y: 1260, startX: 1780, endX: 2420, vx: -105, vy: 0, r: 26, stunTimer: 0 },
+                    { type: 'angler', x: 1350, y: 1720, startX: 1120, endX: 1760, vx: 90, vy: 0, r: 26, stunTimer: 0 },
+                    { type: 'jelly', x: 1240, y: 820, baseY: 820, amp: 140, phase: 0, r: 24, stunTimer: 0 },
+                    { type: 'jelly', x: 2460, y: 660, baseY: 660, amp: 160, phase: 2.1, r: 24, stunTimer: 0 },
+                    { type: 'jelly', x: 2020, y: 1680, baseY: 1680, amp: 130, phase: 4.0, r: 24, stunTimer: 0 }
+                );
+
+                // Underwater Repair & Upgrade Stations
+                stations.push(
+                    { x: 1120, y: 310, r: 58, name: 'OUTPOST ALPHA' },
+                    { x: 2120, y: 1080, r: 58, name: 'OUTPOST BETA' }
+                );
+
+                return {
+                    levelNum: 2,
+                    width,
+                    height,
+                    theme: 'deep',
+                    ambientDarkness: 0.72,
+                    useVitals: true,
+                    targetResources: 20,
+                    spawn: { x: 240, y: 320 },
+                    exit: { x: 2940, y: 340, r: 72, label: 'RESEARCH STATION', active: false },
+                    obstacles,
+                    resources,
+                    currents: [],
+                    kelp: [],
+                    fishSchools: [],
+                    enemies,
+                    vents,
+                    boulders,
+                    stations,
+                    traps: [],
+                    leviathan: null,
+                    ancientCore: null
+                };
+            }
+
+            // LEVEL 3: ABYSS MISSION (Sunken Atlantean Ruins & Leviathan Lair)
+            static buildLevel3() {
+                const width = 3600;
+                const height = 2600;
+                const obstacles = [];
+                const resources = [];
+                const enemies = [];
+                const stations = [];
+                const traps = [];
+                const currents = [];
+
+                this.addPerimeterWalls(obstacles, width, height, 90);
+
+                // Ancient Atlantean Ruin Pillars & Sanctum Walls
+                const ruinBlocks = [
+                    { x: 640, y: 520, r: 120 }, { x: 680, y: 1280, r: 130 },
+                    { x: 1180, y: 840, r: 140 }, { x: 1240, y: 1780, r: 135 },
+                    { x: 1780, y: 560, r: 125 }, { x: 1820, y: 1420, r: 150 },
+                    { x: 2380, y: 820, r: 135 }, { x: 2420, y: 1720, r: 140 },
+                    { x: 2920, y: 620, r: 120 }, { x: 2940, y: 1420, r: 130 },
+                    // Inner Sanctum Protective Ring around Core (at 3150, 2150)
+                    { x: 2820, y: 1960, r: 95 }, { x: 3360, y: 1860, r: 95 }
+                ];
+                ruinBlocks.forEach(c => {
+                    obstacles.push({
+                        x: c.x, y: c.y, r: c.r,
+                        type: 'ruin',
+                        color: '#1e1b4b',
+                        accent: '#c084fc'
+                    });
+                });
+
+                // 18 Ancient Treasures & Energy Crystals (need 15)
+                const crystalSpots = [
+                    { x: 440, y: 820, rare: false }, { x: 480, y: 1680, rare: true },
+                    { x: 880, y: 380, rare: false }, { x: 920, y: 1120, rare: true },
+                    { x: 960, y: 2120, rare: false }, { x: 1460, y: 460, rare: true },
+                    { x: 1520, y: 1180, rare: false }, { x: 1560, y: 2140, rare: true },
+                    { x: 2060, y: 360, rare: false }, { x: 2120, y: 1120, rare: true },
+                    { x: 2140, y: 2080, rare: false }, { x: 2640, y: 440, rare: true },
+                    { x: 2680, y: 1220, rare: false }, { x: 3240, y: 980, rare: true },
+                    { x: 3280, y: 1560, rare: true }, { x: 1840, y: 1860, rare: false },
+                    { x: 740, y: 1840, rare: true }, { x: 2560, y: 2240, rare: true }
+                ];
+                crystalSpots.forEach(p => {
+                    resources.push({
+                        x: p.x, y: p.y, r: 15,
+                        type: p.rare ? 'treasure' : 'crystal',
+                        value: p.rare ? 30 : 20,
+                        collected: false,
+                        bobOffset: Math.random() * Math.PI * 2
+                    });
+                });
+
+                // High-pressure ruin current jets
+                currents.push(
+                    { x: 1350, y: 1380, w: 380, h: 150, vx: -135, vy: 0 },
+                    { x: 2450, y: 1050, w: 160, h: 380, vx: 0, vy: 135 }
+                );
+
+                // Pulsing Arcane Crystal Traps
+                traps.push(
+                    { x: 1050, y: 1480, r: 85, timer: 0, period: 3.6, active: false },
+                    { x: 1980, y: 780, r: 90, timer: 1.5, period: 3.6, active: false },
+                    { x: 2680, y: 1640, r: 95, timer: 2.4, period: 3.4, active: false }
+                );
+
+                // Guarding Deep Anglers
+                enemies.push(
+                    { type: 'angler', x: 1120, y: 520, startX: 920, endX: 1560, vx: 125, vy: 0, r: 26, stunTimer: 0 },
+                    { type: 'angler', x: 2240, y: 1420, startX: 1980, endX: 2680, vx: -130, vy: 0, r: 26, stunTimer: 0 },
+                    { type: 'jelly', x: 1620, y: 920, baseY: 920, amp: 170, phase: 1.0, r: 24, stunTimer: 0 }
+                );
+
+                // Forward Repair Bay
+                stations.push(
+                    { x: 1780, y: 260, r: 58, name: 'ABYSSAL RELAY BAY' }
+                );
+
+                // The Abyssal Leviathan (Multi-segmented boss predator)
+                const segments = [];
+                for (let i = 0; i < 14; i++) {
+                    segments.push({ x: 2550 + i * 24, y: 1950 });
+                }
+                const leviathan = {
+                    x: 2550,
+                    y: 1950,
+                    vx: 0,
+                    vy: 0,
+                    angle: Math.PI,
+                    r: 36,
+                    speed: 165,
+                    enragedSpeed: 235,
+                    state: 'patrol', // 'patrol' | 'chase' | 'stunned'
+                    stunTimer: 0,
+                    patrolPoints: [
+                        { x: 2400, y: 1900 },
+                        { x: 3150, y: 1750 },
+                        { x: 3100, y: 2300 },
+                        { x: 2150, y: 2200 }
+                    ],
+                    patrolIdx: 0,
+                    segments
+                };
+
+                // Central Ancient Energy Core
+                const ancientCore = {
+                    x: 3160,
+                    y: 2180,
+                    r: 28,
+                    collected: false,
+                    pulse: 0
+                };
+
+                return {
+                    levelNum: 3,
+                    width,
+                    height,
+                    theme: 'abyss',
+                    ambientDarkness: 0.88,
+                    useVitals: true,
+                    targetResources: 15,
+                    requiresCore: true,
+                    coreRecovered: false,
+                    escapeTimer: 0,
+                    spawn: { x: 260, y: 280 },
+                    exit: { x: 280, y: 260, r: 75, label: 'EXTRACTION BEACON', active: false },
+                    obstacles,
+                    resources,
+                    currents,
+                    kelp: [],
+                    fishSchools: [],
+                    enemies,
+                    vents: [],
+                    boulders: [],
+                    stations,
+                    traps,
+                    leviathan,
+                    ancientCore
+                };
+            }
+
+            static addPerimeterWalls(obstacles, w, h, step) {
+                for (let x = 0; x <= w; x += step * 1.6) {
+                    obstacles.push({ x, y: 0, r: step, type: 'wall', color: '#091526', accent: '#1e3a5f' });
+                    obstacles.push({ x, y: h, r: step, type: 'wall', color: '#091526', accent: '#1e3a5f' });
+                }
+                for (let y = 0; y <= h; y += step * 1.6) {
+                    obstacles.push({ x: 0, y, r: step, type: 'wall', color: '#091526', accent: '#1e3a5f' });
+                    obstacles.push({ x: w, y, r: step, type: 'wall', color: '#091526', accent: '#1e3a5f' });
+                }
+            }
+        }
+
+        // =========================================================================
+        // 4. MAIN GAME ENGINE
+        // =========================================================================
+        class AbyssalGame {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.miniCanvas = document.getElementById('minimapCanvas');
+                this.miniCtx = this.miniCanvas.getContext('2d');
+
+                this.sound = new SoundEngine();
+                this.storage = new SaveManager();
+
+                this.state = 'MENU'; // MENU | BRIEFING | PLAYING | DOCKED | PAUSED | VICTORY | GAMEOVER
+                this.selectedLevel = 1;
+                this.world = null;
+                this.sub = null;
+
+                this.camera = { x: 0, y: 0, shake: 0 };
+                this.keys = {};
+                this.joystick = { active: false, dx: 0, dy: 0, id: null };
+
+                this.particles = [];
+                this.floatingTexts = [];
+                this.sonarWaves = [];
+                this.menuBgBubbles = [];
+                for (let i = 0; i < 45; i++) {
+                    this.menuBgBubbles.push({
+                        x: Math.random() * 1920,
+                        y: Math.random() * 1080,
+                        r: 2 + Math.random() * 6,
+                        vy: 20 + Math.random() * 45
+                    });
+                }
+
+                this.lastTime = 0;
+                this.elapsed = 0;
+
+                this.bindEvents();
+                this.resize();
+                this.refreshMenuUI();
+
+                requestAnimationFrame((t) => this.loop(t));
+            }
+
+            // ---------------------------------------------------------------------
+            // INITIALIZATION & EVENT BINDING
+            // ---------------------------------------------------------------------
+            resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                this.canvas.width = window.innerWidth * dpr;
+                this.canvas.height = window.innerHeight * dpr;
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                this.viewW = window.innerWidth;
+                this.viewH = window.innerHeight;
+            }
+
+            bindEvents() {
+                window.addEventListener('resize', () => this.resize());
+
+                window.addEventListener('keydown', (e) => {
+                    this.sound.init();
+                    this.keys[e.code] = true;
+
+                    if (e.code === 'Space' && this.state === 'PLAYING') {
+                        e.preventDefault();
+                        this.triggerSonar();
+                    } else if (e.code === 'KeyE' && this.state === 'PLAYING') {
+                        this.tryDockStation();
+                    } else if ((e.code === 'KeyP' || e.code === 'Escape')) {
+                        if (this.state === 'PLAYING') this.setPause(true);
+                        else if (this.state === 'PAUSED') this.setPause(false);
+                        else if (this.state === 'DOCKED') this.closeDock();
+                    }
+                });
+
+                window.addEventListener('keyup', (e) => {
+                    this.keys[e.code] = false;
+                });
+
+                // Menu & Modal Buttons
+                document.getElementById('btn-play-continue').onclick = () => {
+                    this.sound.init();
+                    this.openBriefing(this.storage.data.unlockedLevel);
+                };
+
+                document.getElementById('btn-start-level').onclick = () => {
+                    this.sound.init();
+                    this.startLevel(this.selectedLevel);
+                };
+
+                document.getElementById('btn-brief-back').onclick = () => this.showScreen('screen-menu');
+                document.getElementById('btn-pause').onclick = () => this.setPause(true);
+                document.getElementById('btn-resume').onclick = () => this.setPause(false);
+                document.getElementById('btn-restart-level').onclick = () => this.startLevel(this.selectedLevel);
+                document.getElementById('btn-quit-menu').onclick = () => this.returnToMenu();
+                document.getElementById('btn-retry-level').onclick = () => this.startLevel(this.selectedLevel);
+                document.getElementById('btn-gameover-menu').onclick = () => this.returnToMenu();
+                document.getElementById('btn-victory-menu').onclick = () => this.returnToMenu();
+
+                document.getElementById('btn-next-level').onclick = () => {
+                    const next = Math.min(3, this.selectedLevel + 1);
+                    this.openBriefing(next);
+                };
+
+                document.getElementById('btn-sonar-hud').onclick = () => {
+                    if (this.state === 'PLAYING') this.triggerSonar();
+                };
+
+                document.getElementById('interact-prompt').onclick = () => {
+                    if (this.state === 'PLAYING') this.tryDockStation();
+                };
+
+                document.getElementById('btn-undock').onclick = () => this.closeDock();
+
+                const toggleAudioHandler = () => {
+                    this.sound.init();
+                    const on = this.sound.toggle();
+                    document.getElementById('btn-menu-audio').textContent = `🔊 SOUND: ${on ? 'ON' : 'OFF'}`;
+                    document.getElementById('btn-audio-hud').textContent = on ? '🔊 AUDIO' : '🔇 MUTED';
+                };
+                document.getElementById('btn-menu-audio').onclick = toggleAudioHandler;
+                document.getElementById('btn-audio-hud').onclick = toggleAudioHandler;
+
+                document.getElementById('btn-open-achievements').onclick = () => {
+                    this.renderAchievementsModal();
+                    this.showScreen('screen-achievements');
+                };
+                document.getElementById('btn-close-ach').onclick = () => this.showScreen('screen-menu');
+
+                document.getElementById('btn-reset-save').onclick = () => {
+                    this.storage.reset();
+                    this.refreshMenuUI();
+                    this.showToast('💾', 'Save Data Reset', 'Expedition progress cleared.');
+                };
+
+                // Touch Joystick & Mobile Action Buttons
+                this.setupTouchControls();
+            }
+
+            setupTouchControls() {
+                const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+                if (isTouchDevice) {
+                    document.getElementById('touch-controls').style.display = 'flex';
+                }
+
+                const zone = document.getElementById('joystick-zone');
+                const knob = document.getElementById('joystick-knob');
+                const maxDist = 36;
+
+                const updateKnob = (clientX, clientY) => {
+                    const rect = zone.getBoundingClientRect();
+                    const cx = rect.left + rect.width / 2;
+                    const cy = rect.top + rect.height / 2;
+                    let dx = clientX - cx;
+                    let dy = clientY - cy;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist > maxDist) {
+                        dx = (dx / dist) * maxDist;
+                        dy = (dy / dist) * maxDist;
+                    }
+                    knob.style.transform = `translate(${dx}px, ${dy}px)`;
+                    this.joystick.dx = dx / maxDist;
+                    this.joystick.dy = dy / maxDist;
+                };
+
+                zone.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.sound.init();
+                    const t = e.changedTouches[0];
+                    this.joystick.active = true;
+                    this.joystick.id = t.identifier;
+                    updateKnob(t.clientX, t.clientY);
+                }, { passive: false });
+
+                zone.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    for (let t of e.changedTouches) {
+                        if (t.identifier === this.joystick.id) {
+                            updateKnob(t.clientX, t.clientY);
+                        }
+                    }
+                }, { passive: false });
+
+                const resetJoy = () => {
+                    this.joystick.active = false;
+                    this.joystick.dx = 0;
+                    this.joystick.dy = 0;
+                    knob.style.transform = 'translate(0px, 0px)';
+                };
+                zone.addEventListener('touchend', resetJoy);
+                zone.addEventListener('touchcancel', resetJoy);
+
+                document.getElementById('touch-sonar').addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.sound.init();
+                    if (this.state === 'PLAYING') this.triggerSonar();
+                });
+
+                document.getElementById('touch-dock').addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.sound.init();
+                    if (this.state === 'PLAYING') this.tryDockStation();
+                });
+            }
+
+            // ---------------------------------------------------------------------
+            // UI & SCREEN MANAGEMENT
+            // ---------------------------------------------------------------------
+            showScreen(screenId) {
+                const screens = ['screen-menu', 'screen-briefing', 'screen-dock', 'screen-pause', 'screen-victory', 'screen-gameover', 'screen-achievements'];
+                screens.forEach(id => {
+                    document.getElementById(id).style.display = (id === screenId) ? 'flex' : 'none';
+                });
+                document.getElementById('hud').style.display = (screenId === null) ? 'block' : 'none';
+            }
+
+            refreshMenuUI() {
+                const grid = document.getElementById('level-select-grid');
+                grid.innerHTML = '';
+                const unlocked = this.storage.data.unlockedLevel;
+
+                LEVEL_METADATA.forEach(lvl => {
+                    const isLocked = lvl.id > unlocked;
+                    const card = document.createElement('div');
+                    card.className = `level-card ${isLocked ? 'locked' : ''}`;
+                    card.innerHTML = `
+                    <span class="badge badge-${lvl.id}">${isLocked ? '🔒 LOCKED' : 'SECTOR 0' + lvl.id}</span>
+                    <h3>${lvl.name}</h3>
+                    <p>${lvl.shortDesc}</p>
+                `;
+                    if (!isLocked) {
+                        card.onclick = () => {
+                            this.sound.init();
+                            this.openBriefing(lvl.id);
+                        };
+                    }
+                    grid.appendChild(card);
+                });
+
+                document.getElementById('menu-ach-count').textContent = `${this.storage.data.achievements.length}/${ACHIEVEMENTS_DEF.length}`;
+            }
+
+            openBriefing(levelNum) {
+                this.selectedLevel = levelNum;
+                const meta = LEVEL_METADATA[levelNum - 1];
+                document.getElementById('brief-tag').textContent = meta.tag;
+                document.getElementById('brief-title').textContent = meta.name;
+                document.getElementById('brief-desc').textContent = meta.briefDesc;
+                document.getElementById('brief-bullets').innerHTML = meta.bullets.map(b => `<div>${b}</div>`).join('');
+                this.state = 'BRIEFING';
+                this.showScreen('screen-briefing');
+            }
+
+            returnToMenu() {
+                this.state = 'MENU';
+                this.refreshMenuUI();
+                this.showScreen('screen-menu');
+            }
+
+            setPause(paused) {
+                if (paused && this.state === 'PLAYING') {
+                    this.state = 'PAUSED';
+                    this.showScreen('screen-pause');
+                } else if (!paused && this.state === 'PAUSED') {
+                    this.state = 'PLAYING';
+                    this.showScreen(null);
+                    this.lastTime = performance.now();
+                }
+            }
+
+            renderAchievementsModal() {
+                const list = document.getElementById('ach-list');
+                list.innerHTML = '';
+                ACHIEVEMENTS_DEF.forEach(a => {
+                    const unlocked = this.storage.data.achievements.includes(a.id);
+                    const el = document.createElement('div');
+                    el.className = `ach-card ${unlocked ? 'unlocked' : ''}`;
+                    el.innerHTML = `
+                    <div class="ach-icon">${unlocked ? a.icon : '🔒'}</div>
+                    <div>
+                        <div style="font-weight:700; font-size:14px; color:${unlocked ? '#fbbf24' : '#94a3b8'}">${a.title}</div>
+                        <div style="font-size:12px; color:#94a3b8">${a.desc}</div>
+                    </div>
+                `;
+                    list.appendChild(el);
+                });
+            }
+
+            showToast(icon, title, subtitle) {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.innerHTML = `
+                <div style="font-size:24px;">${icon}</div>
+                <div>
+                    <div style="font-size:11px; font-weight:700; color:#fbbf24; text-transform:uppercase;">${title}</div>
+                    <div style="font-size:13px; font-weight:700; color:#fff;">${subtitle}</div>
+                </div>
+            `;
+                container.appendChild(toast);
+                setTimeout(() => toast.remove(), 4200);
+            }
+
+            // ---------------------------------------------------------------------
+            // LEVEL INITIALIZATION
+            // ---------------------------------------------------------------------
+            startLevel(levelNum) {
+                this.selectedLevel = levelNum;
+                const up = this.storage.data.upgrades;
+                this.world = WorldBuilder.build(levelNum, up);
+
+                const maxHull = 100 + up.hull * 25;
+                const maxO2 = 100 + up.oxygen * 25;
+                const maxFuel = 100 + up.fuel * 25;
+
+                this.sub = {
+                    x: this.world.spawn.x,
+                    y: this.world.spawn.y,
+                    vx: 0,
+                    vy: 0,
+                    angle: 0,
+                    facing: 1,
+                    r: 24,
+                    hull: maxHull,
+                    maxHull,
+                    o2: maxO2,
+                    maxO2,
+                    fuel: maxFuel,
+                    maxFuel,
+                    collected: 0,
+                    score: 0,
+                    tookDamage: false,
+                    invulnTimer: 0,
+                    sonarCooldown: 0,
+                    sonarMaxCooldown: 4.5,
+                    sonarRadius: 480 + up.sonar * 110,
+                    spotlightRadius: 270 + up.sonar * 55,
+                    propAngle: 0,
+                    nearbyStation: null
+                };
+
+                this.particles = [];
+                this.floatingTexts = [];
+                this.sonarWaves = [];
+
+                this.camera.x = this.sub.x - this.viewW / 2;
+                this.camera.y = this.sub.y - this.viewH / 2;
+
+                // Toggle O2 & Fuel bars visibility based on level mechanics
+                document.getElementById('row-o2').style.display = this.world.useVitals ? 'flex' : 'none';
+                document.getElementById('row-fuel').style.display = this.world.useVitals ? 'flex' : 'none';
+
+                this.state = 'PLAYING';
+                this.showScreen(null);
+                this.lastTime = performance.now();
+            }
+
+            // ---------------------------------------------------------------------
+            // GAMEPLAY ACTIONS: SONAR & REPAIR STATION DOCKING
+            // ---------------------------------------------------------------------
+            triggerSonar() {
+                if (this.sub.sonarCooldown > 0) return;
+                this.sub.sonarCooldown = this.sub.sonarMaxCooldown;
+                this.sound.playSonar();
+
+                this.sonarWaves.push({
+                    x: this.sub.x,
+                    y: this.sub.y,
+                    r: 20,
+                    maxR: this.sub.sonarRadius,
+                    alpha: 1
+                });
+
+                // Stun enemies within sonar pulse
+                this.world.enemies.forEach(en => {
+                    if (Math.hypot(en.x - this.sub.x, en.y - this.sub.y) <= this.sub.sonarRadius) {
+                        en.stunTimer = 4.0;
+                        this.spawnFloatingText(en.x, en.y - 25, 'STUNNED!', '#c084fc');
+                    }
+                });
+
+                // Stun Leviathan in Level 3
+                if (this.world.leviathan) {
+                    const lev = this.world.leviathan;
+                    if (Math.hypot(lev.x - this.sub.x, lev.y - this.sub.y) <= this.sub.sonarRadius) {
+                        lev.state = 'stunned';
+                        lev.stunTimer = 3.5;
+                        this.camera.shake = 10;
+                        this.spawnFloatingText(lev.x, lev.y - 40, 'LEVIATHAN STUNNED!', '#38bdf8');
+                    }
+                }
+            }
+
+            tryDockStation() {
+                if (!this.sub.nearbyStation) return;
+                this.state = 'DOCKED';
+                this.renderDockModal();
+                this.showScreen('screen-dock');
+            }
+
+            closeDock() {
+                this.state = 'PLAYING';
+                this.showScreen(null);
+                this.lastTime = performance.now();
+            }
+
+            renderDockModal() {
+                const credits = this.storage.data.credits;
+                const up = this.storage.data.upgrades;
+                document.getElementById('dock-credits').textContent = credits;
+
+                const items = [
+                    {
+                        id: 'repair_hull',
+                        title: 'Hull Nanite Repair',
+                        desc: `Restore Hull (${Math.ceil(this.sub.hull)}/${this.sub.maxHull})`,
+                        cost: 15,
+                        disabled: this.sub.hull >= this.sub.maxHull || credits < 15,
+                        action: () => {
+                            this.sub.hull = Math.min(this.sub.maxHull, this.sub.hull + 50);
+                        }
+                    },
+                    {
+                        id: 'refill_supplies',
+                        title: 'O2 & Fuel Resupply',
+                        desc: 'Refill Oxygen & Reactor Fuel to 100%',
+                        cost: 15,
+                        disabled: (this.sub.o2 >= this.sub.maxO2 - 1 && this.sub.fuel >= this.sub.maxFuel - 1) || credits < 15,
+                        action: () => {
+                            this.sub.o2 = this.sub.maxO2;
+                            this.sub.fuel = this.sub.maxFuel;
+                        }
+                    },
+                    {
+                        id: 'up_hull',
+                        title: `Titanium Plating (Lv.${up.hull}/3)`,
+                        desc: '+25 Max Hull Integrity',
+                        cost: 30 + up.hull * 20,
+                        disabled: up.hull >= 3 || credits < (30 + up.hull * 20),
+                        action: () => {
+                            up.hull++;
+                            this.sub.maxHull += 25;
+                            this.sub.hull += 25;
+                        }
+                    },
+                    {
+                        id: 'up_fuel',
+                        title: `Fusion Thrusters (Lv.${up.fuel}/3)`,
+                        desc: '+25 Max Fuel & Lower Burn Rate',
+                        cost: 30 + up.fuel * 20,
+                        disabled: up.fuel >= 3 || credits < (30 + up.fuel * 20),
+                        action: () => {
+                            up.fuel++;
+                            this.sub.maxFuel += 25;
+                            this.sub.fuel += 25;
+                        }
+                    },
+                    {
+                        id: 'up_oxygen',
+                        title: `Rebreather Scrubbers (Lv.${up.oxygen}/3)`,
+                        desc: '+25 Max Oxygen Capacity',
+                        cost: 30 + up.oxygen * 20,
+                        disabled: up.oxygen >= 3 || credits < (30 + up.oxygen * 20),
+                        action: () => {
+                            up.oxygen++;
+                            this.sub.maxO2 += 25;
+                            this.sub.o2 += 25;
+                        }
+                    },
+                    {
+                        id: 'up_sonar',
+                        title: `Deep-Scan Array (Lv.${up.sonar}/3)`,
+                        desc: '+25% Spotlight & Sonar Range',
+                        cost: 30 + up.sonar * 20,
+                        disabled: up.sonar >= 3 || credits < (30 + up.sonar * 20),
+                        action: () => {
+                            up.sonar++;
+                            this.sub.sonarRadius += 110;
+                            this.sub.spotlightRadius += 55;
+                        }
+                    }
+                ];
+
+                const container = document.getElementById('dock-items');
+                container.innerHTML = '';
+
+                items.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'upgrade-item';
+                    div.innerHTML = `
+                    <div class="upgrade-info">
+                        <h4>${item.title}</h4>
+                        <p>${item.desc}</p>
+                    </div>
+                    <button class="upgrade-btn" ${item.disabled ? 'disabled' : ''}>${item.cost} SCRAP</button>
+                `;
+                    const btn = div.querySelector('button');
+                    btn.onclick = () => {
+                        if (this.storage.data.credits >= item.cost) {
+                            this.storage.data.credits -= item.cost;
+                            item.action();
+                            this.sound.playUpgrade();
+                            this.storage.save();
+
+                            const totalUp = up.hull + up.fuel + up.oxygen + up.sonar;
+                            if (totalUp >= 3) {
+                                this.storage.unlockAchievement('fully_upgraded', (def) => this.showToast(def.icon, 'Achievement Unlocked', def.title));
+                            }
+                            this.renderDockModal();
+                        }
+                    };
+                    container.appendChild(div);
+                });
+            }
+
+            // ---------------------------------------------------------------------
+            // FIXED-TIMESTEP UPDATE LOOP
+            // ---------------------------------------------------------------------
+            loop(timestamp) {
+                const dt = Math.min((timestamp - this.lastTime) / 1000, 0.05);
+                this.lastTime = timestamp;
+                this.elapsed += dt;
+
+                if (this.state === 'PLAYING') {
+                    this.updateGameplay(dt);
+                    this.renderGameplay();
+                    this.renderMinimap();
+                    this.updateHUD();
+                } else if (this.state === 'MENU' || this.state === 'BRIEFING' || this.state === 'ACHIEVEMENTS') {
+                    this.renderMenuBackground(dt);
+                }
+
+                requestAnimationFrame((t) => this.loop(t));
+            }
+
+            updateGameplay(dt) {
+                const sub = this.sub;
+                const world = this.world;
+
+                if (sub.invulnTimer > 0) sub.invulnTimer -= dt;
+                if (sub.sonarCooldown > 0) sub.sonarCooldown = Math.max(0, sub.sonarCooldown - dt);
+                if (this.camera.shake > 0) this.camera.shake = Math.max(0, this.camera.shake - dt * 28);
+
+                // 1. Submarine Input & Thrust Physics
+                let ix = 0, iy = 0;
+                if (this.keys['ArrowLeft'] || this.keys['KeyA']) ix -= 1;
+                if (this.keys['ArrowRight'] || this.keys['KeyD']) ix += 1;
+                if (this.keys['ArrowUp'] || this.keys['KeyW']) iy -= 1;
+                if (this.keys['ArrowDown'] || this.keys['KeyS']) iy += 1;
+
+                if (this.joystick.active) {
+                    ix = this.joystick.dx;
+                    iy = this.joystick.dy;
+                }
+
+                const inputMag = Math.hypot(ix, iy);
+                if (inputMag > 1) {
+                    ix /= inputMag;
+                    iy /= inputMag;
+                }
+
+                const thrustPower = 430;
+                const isThrusting = inputMag > 0.08;
+
+                if (isThrusting) {
+                    sub.vx += ix * thrustPower * dt;
+                    sub.vy += iy * thrustPower * dt;
+                    if (Math.abs(ix) > 0.15) sub.facing = ix > 0 ? 1 : -1;
+                    sub.angle = Math.max(-0.35, Math.min(0.35, sub.vy * 0.0014 * sub.facing));
+                    sub.propAngle += dt * 28;
+
+                    // Spawn thruster bubbles
+                    if (Math.random() < 0.65) {
+                        this.particles.push({
+                            x: sub.x - sub.facing * 26,
+                            y: sub.y + (Math.random() - 0.5) * 10,
+                            vx: -sub.facing * (60 + Math.random() * 60),
+                            vy: -25 - Math.random() * 35,
+                            r: 2 + Math.random() * 3.5,
+                            alpha: 0.75,
+                            color: '#bae6fd'
+                        });
+                    }
+                } else {
+                    sub.angle *= 0.92;
+                    sub.propAngle += dt * 5;
+                }
+
+                // Apply ocean currents
+                world.currents.forEach(c => {
+                    if (sub.x > c.x && sub.x < c.x + c.w && sub.y > c.y && sub.y < c.y + c.h) {
+                        sub.vx += c.vx * dt * 2.2;
+                        sub.vy += c.vy * dt * 2.2;
+                    }
+                });
+
+                // Water drag
+                sub.vx *= Math.pow(0.18, dt);
+                sub.vy *= Math.pow(0.18, dt);
+
+                sub.x += sub.vx * dt;
+                sub.y += sub.vy * dt;
+
+                // 2. Oxygen & Fuel Management (Levels 2 & 3)
+                if (world.useVitals) {
+                    const fuelEfficiency = Math.max(0.55, 1 - this.storage.data.upgrades.fuel * 0.14);
+                    const fuelBurn = (isThrusting ? 2.1 : 0.35) * fuelEfficiency;
+                    sub.fuel = Math.max(0, sub.fuel - fuelBurn * dt);
+
+                    const o2Drain = world.levelNum === 3 ? 1.45 : 1.15;
+                    sub.o2 = Math.max(0, sub.o2 - o2Drain * dt);
+
+                    if (sub.o2 <= 0) {
+                        this.triggerGameOver('OXYGEN DEPLETED', 'Life support scrubbers failed in the deep trench.');
+                        return;
+                    }
+                    if (sub.fuel <= 0) {
+                        this.triggerGameOver('REACTOR FUEL EXHAUSTED', 'Submarine lost propulsion and drifted into the abyss.');
+                        return;
+                    }
+                }
+
+                // 3. Terrain & Obstacle Collisions (Circle-to-Circle bounce + scrape damage)
+                world.obstacles.forEach(obs => {
+                    const dx = sub.x - obs.x;
+                    const dy = sub.y - obs.y;
+                    const dist = Math.hypot(dx, dy);
+                    const minDist = sub.r + obs.r;
+                    if (dist < minDist && dist > 0.001) {
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+                        const overlap = minDist - dist;
+                        sub.x += nx * overlap;
+                        sub.y += ny * overlap;
+
+                        const impactSpeed = Math.hypot(sub.vx, sub.vy);
+                        sub.vx = nx * Math.max(80, impactSpeed * 0.45);
+                        sub.vy = ny * Math.max(80, impactSpeed * 0.45);
+
+                        if (impactSpeed > 155) {
+                            this.damageSub(8, 'COLLISION!');
+                        }
+                    }
+                });
+
+                // 4. Resource Collection
+                world.resources.forEach(res => {
+                    if (res.collected) return;
+                    res.bobOffset += dt * 3;
+                    if (Math.hypot(sub.x - res.x, sub.y - res.y) < sub.r + res.r + 6) {
+                        res.collected = true;
+                        sub.collected++;
+                        sub.score += res.value * 10;
+                        this.storage.data.credits += res.value;
+                        this.storage.data.totalCollected++;
+                        this.sound.playPickup(res.type === 'treasure');
+                        this.spawnFloatingText(res.x, res.y - 16, `+${res.value} SCRAP`, '#fbbf24');
+
+                        if (this.storage.data.totalCollected >= 50) {
+                            this.storage.unlockAchievement('master_collector', (def) => this.showToast(def.icon, 'Achievement Unlocked', def.title));
+                        }
+                    }
+                });
+
+                // 5. Level 2 Hazards: Hydrothermal Vents & Falling Boulders
+                world.vents.forEach(v => {
+                    v.timer = (v.timer + dt) % v.period;
+                    v.active = v.timer > v.period * 0.55;
+                    if (v.active) {
+                        if (Math.random() < 0.7) {
+                            this.particles.push({
+                                x: v.x + (Math.random() - 0.5) * 28,
+                                y: v.y,
+                                vx: (Math.random() - 0.5) * 30,
+                                vy: -240 - Math.random() * 120,
+                                r: 4 + Math.random() * 6,
+                                alpha: 0.85,
+                                color: '#fb923c'
+                            });
+                        }
+                        if (Math.abs(sub.x - v.x) < 36 && sub.y < v.y && sub.y > v.y - v.height) {
+                            sub.vy -= 380 * dt;
+                            this.damageSub(14, 'THERMAL VENT!');
+                        }
+                    }
+                });
+
+                world.boulders.forEach(b => {
+                    b.y += b.vy * dt;
+                    b.rot += dt * 2.5;
+                    if (b.y > world.height - 90) {
+                        b.y = 110;
+                    }
+                    if (Math.hypot(sub.x - b.x, sub.y - b.y) < sub.r + b.r) {
+                        this.damageSub(18, 'FALLING BOULDER!');
+                        b.y = 110;
+                    }
+                });
+
+                // 6. Enemies (Anglerfish & Electric Jellyfish)
+                world.enemies.forEach(en => {
+                    if (en.stunTimer > 0) {
+                        en.stunTimer -= dt;
+                        return;
+                    }
+                    if (en.type === 'angler') {
+                        // Chase player if close, else patrol
+                        const distToSub = Math.hypot(sub.x - en.x, sub.y - en.y);
+                        if (distToSub < 270) {
+                            const ang = Math.atan2(sub.y - en.y, sub.x - en.x);
+                            en.x += Math.cos(ang) * 145 * dt;
+                            en.y += Math.sin(ang) * 145 * dt;
+                            en.vx = Math.cos(ang) * 145;
+                        } else {
+                            en.x += en.vx * dt;
+                            if (en.x < en.startX) { en.x = en.startX; en.vx = Math.abs(en.vx); }
+                            if (en.x > en.endX) { en.x = en.endX; en.vx = -Math.abs(en.vx); }
+                        }
+                    } else if (en.type === 'jelly') {
+                        en.phase += dt * 2.2;
+                        en.y = en.baseY + Math.sin(en.phase) * en.amp;
+                    }
+
+                    if (Math.hypot(sub.x - en.x, sub.y - en.y) < sub.r + en.r) {
+                        this.damageSub(en.type === 'angler' ? 22 : 16, en.type === 'angler' ? 'ANGLER BITE!' : 'SHOCK!');
+                        const pushAng = Math.atan2(sub.y - en.y, sub.x - en.x);
+                        sub.vx = Math.cos(pushAng) * 260;
+                        sub.vy = Math.sin(pushAng) * 260;
+                    }
+                });
+
+                // 7. Level 3 Ruin Traps, Ancient Core & Abyssal Leviathan Boss
+                world.traps.forEach(tr => {
+                    tr.timer = (tr.timer + dt) % tr.period;
+                    tr.active = tr.timer > tr.period * 0.62;
+                    if (tr.active && Math.hypot(sub.x - tr.x, sub.y - tr.y) < tr.r + sub.r) {
+                        this.damageSub(20, 'ARCANE SURGE!');
+                    }
+                });
+
+                if (world.ancientCore && !world.ancientCore.collected) {
+                    world.ancientCore.pulse += dt * 4;
+                    if (Math.hypot(sub.x - world.ancientCore.x, sub.y - world.ancientCore.y) < sub.r + world.ancientCore.r) {
+                        world.ancientCore.collected = true;
+                        world.coreRecovered = true;
+                        sub.score += 500;
+                        this.sound.playAlarm();
+                        this.camera.shake = 16;
+                        this.spawnFloatingText(world.ancientCore.x, world.ancientCore.y - 30, 'ANCIENT CORE RECOVERED! ESCAPE!', '#c084fc');
+                    }
+                }
+
+                if (world.leviathan) {
+                    this.updateLeviathan(world.leviathan, dt);
+                }
+
+                // 8. Repair Stations Proximity
+                sub.nearbyStation = null;
+                world.stations.forEach(st => {
+                    if (Math.hypot(sub.x - st.x, sub.y - st.y) < st.r + sub.r + 22) {
+                        sub.nearbyStation = st;
+                    }
+                });
+                document.getElementById('interact-prompt').style.display = sub.nearbyStation ? 'block' : 'none';
+
+                // 9. Exit Portal Activation & Level Completion
+                const resourcesMet = sub.collected >= world.targetResources;
+                const coreMet = !world.requiresCore || world.coreRecovered;
+                world.exit.active = resourcesMet && coreMet;
+
+                if (world.exit.active && Math.hypot(sub.x - world.exit.x, sub.y - world.exit.y) < world.exit.r + sub.r) {
+                    this.completeLevel();
+                    return;
+                }
+
+                // 10. Update Particles, Sonar Waves & Floating Texts
+                this.particles.forEach(p => {
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.alpha -= dt * 0.85;
+                });
+                this.particles = this.particles.filter(p => p.alpha > 0);
+
+                this.sonarWaves.forEach(w => {
+                    w.r += dt * 460;
+                    w.alpha = Math.max(0, 1 - w.r / w.maxR);
+                });
+                this.sonarWaves = this.sonarWaves.filter(w => w.alpha > 0);
+
+                this.floatingTexts.forEach(ft => {
+                    ft.y -= dt * 36;
+                    ft.alpha -= dt * 0.95;
+                });
+                this.floatingTexts = this.floatingTexts.filter(ft => ft.alpha > 0);
+
+                // Ambient fish in Level 1
+                world.fishSchools.forEach(f => {
+                    f.x += f.vx * dt;
+                    if (f.x < 80) f.vx = Math.abs(f.vx);
+                    if (f.x > world.width - 80) f.vx = -Math.abs(f.vx);
+                });
+
+                // Smooth Camera Follow
+                const targetCamX = Math.max(0, Math.min(world.width - this.viewW, sub.x - this.viewW / 2));
+                const targetCamY = Math.max(0, Math.min(world.height - this.viewH, sub.y - this.viewH / 2));
+                this.camera.x += (targetCamX - this.camera.x) * Math.min(1, dt * 6);
+                this.camera.y += (targetCamY - this.camera.y) * Math.min(1, dt * 6);
+            }
+
+            updateLeviathan(lev, dt) {
+                const sub = this.sub;
+                const world = this.world;
+
+                if (lev.state === 'stunned') {
+                    lev.stunTimer -= dt;
+                    if (lev.stunTimer <= 0) {
+                        lev.state = 'patrol';
+                    }
+                } else {
+                    const distToSub = Math.hypot(sub.x - lev.x, sub.y - lev.y);
+                    const aggroRange = world.coreRecovered ? 1600 : 540;
+
+                    if (distToSub < aggroRange) {
+                        lev.state = 'chase';
+                        const targetAngle = Math.atan2(sub.y - lev.y, sub.x - lev.x);
+                        const spd = world.coreRecovered ? lev.enragedSpeed : lev.speed;
+                        lev.angle = targetAngle;
+                        lev.x += Math.cos(lev.angle) * spd * dt;
+                        lev.y += Math.sin(lev.angle) * spd * dt;
+                    } else {
+                        lev.state = 'patrol';
+                        const wp = lev.patrolPoints[lev.patrolIdx];
+                        const d = Math.hypot(wp.x - lev.x, wp.y - lev.y);
+                        if (d < 60) {
+                            lev.patrolIdx = (lev.patrolIdx + 1) % lev.patrolPoints.length;
+                        } else {
+                            lev.angle = Math.atan2(wp.y - lev.y, wp.x - lev.x);
+                            lev.x += Math.cos(lev.angle) * (lev.speed * 0.75) * dt;
+                            lev.y += Math.sin(lev.angle) * (lev.speed * 0.75) * dt;
+                        }
+                    }
+                }
+
+                // Follow-the-leader body segments
+                let prevX = lev.x;
+                let prevY = lev.y;
+                lev.segments.forEach(seg => {
+                    const dx = prevX - seg.x;
+                    const dy = prevY - seg.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist > 22) {
+                        const ang = Math.atan2(dy, dx);
+                        seg.x = prevX - Math.cos(ang) * 22;
+                        seg.y = prevY - Math.sin(ang) * 22;
+                    }
+                    prevX = seg.x;
+                    prevY = seg.y;
+                });
+
+                // Collision with Submarine
+                if (lev.state !== 'stunned' && Math.hypot(sub.x - lev.x, sub.y - lev.y) < sub.r + lev.r) {
+                    this.damageSub(38, 'LEVIATHAN STRIKE!', true);
+                    const push = Math.atan2(sub.y - lev.y, sub.x - lev.x);
+                    sub.vx = Math.cos(push) * 360;
+                    sub.vy = Math.sin(push) * 360;
+                }
+            }
+
+            damageSub(amount, label, byLeviathan = false) {
+                if (this.sub.invulnTimer > 0) return;
+                this.sub.hull = Math.max(0, this.sub.hull - amount);
+                this.sub.tookDamage = true;
+                this.sub.invulnTimer = 1.05;
+                this.camera.shake = 12;
+                this.sound.playDamage();
+                this.spawnFloatingText(this.sub.x, this.sub.y - 26, `-${amount} ${label}`, '#fb7185');
+
+                if (this.sub.hull <= 0) {
+                    this.triggerGameOver(
+                        byLeviathan ? 'CRUSHED BY THE LEVIATHAN' : 'HULL BREACH',
+                        byLeviathan
+                            ? 'The Abyssal Leviathan shattered your pressure hull.'
+                            : 'Submarine hull integrity dropped to zero under ocean pressure.'
+                    );
+                }
+            }
+
+            spawnFloatingText(x, y, text, color) {
+                this.floatingTexts.push({ x, y, text, color, alpha: 1 });
+            }
+
+            triggerGameOver(title, reason) {
+                this.state = 'GAMEOVER';
+                document.getElementById('gameover-title').textContent = title;
+                document.getElementById('gameover-reason').textContent = reason;
+                this.showScreen('screen-gameover');
+            }
+
+            completeLevel() {
+                this.state = 'VICTORY';
+                this.sound.playVictory();
+
+                const hullBonus = Math.round(this.sub.hull * 5);
+                const finalScore = this.sub.score + hullBonus;
+                this.storage.data.totalScore += finalScore;
+
+                if (this.selectedLevel < 3 && this.storage.data.unlockedLevel <= this.selectedLevel) {
+                    this.storage.data.unlockedLevel = this.selectedLevel + 1;
+                }
+
+                // Unlock Achievements
+                const notify = (def) => this.showToast(def.icon, 'Achievement Unlocked', def.title);
+                if (this.selectedLevel === 1) this.storage.unlockAchievement('first_dive', notify);
+                if (this.selectedLevel === 2) this.storage.unlockAchievement('deep_explorer', notify);
+                if (this.selectedLevel === 3) this.storage.unlockAchievement('abyss_survivor', notify);
+                if (!this.sub.tookDamage) this.storage.unlockAchievement('untouchable', notify);
+
+                this.storage.save();
+
+                const meta = LEVEL_METADATA[this.selectedLevel - 1];
+                document.getElementById('victory-title').textContent = `${meta.name} Cleared!`;
+                document.getElementById('victory-stats').innerHTML = `
+                <div>RESOURCES GATHERED: <span style="color:#38bdf8">${this.sub.collected}</span></div>
+                <div>HULL INTEGRITY BONUS: <span style="color:#2dd4bf">+${hullBonus}</span></div>
+                <div>SECTOR SCORE: <span style="color:#fbbf24">${finalScore}</span></div>
+                <div>TOTAL SCRAP CREDITS: <span style="color:#fbbf24">${this.storage.data.credits}</span></div>
+            `;
+
+                const nextBtn = document.getElementById('btn-next-level');
+                nextBtn.style.display = this.selectedLevel < 3 ? 'inline-block' : 'none';
+
+                this.showScreen('screen-victory');
+            }
+
+            // ---------------------------------------------------------------------
+            // RENDERING PIPELINE (Canvas 2D + Dynamic Darkness/Spotlight + Minimap)
+            // ---------------------------------------------------------------------
+            renderMenuBackground(dt) {
+                const ctx = this.ctx;
+                const w = this.viewW;
+                const h = this.viewH;
+
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, '#072442');
+                grad.addColorStop(0.5, '#041326');
+                grad.addColorStop(1, '#020712');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+
+                // Animated volumetric sunbeams
+                ctx.save();
+                for (let i = 0; i < 6; i++) {
+                    const bx = (w * 0.15) + i * (w * 0.16) + Math.sin(this.elapsed * 0.5 + i) * 40;
+                    const beamGrad = ctx.createLinearGradient(bx, 0, bx + 80, h * 0.85);
+                    beamGrad.addColorStop(0, 'rgba(56, 189, 248, 0.11)');
+                    beamGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    ctx.fillStyle = beamGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(bx - 40, 0);
+                    ctx.lineTo(bx + 50, 0);
+                    ctx.lineTo(bx + 190, h * 0.85);
+                    ctx.lineTo(bx - 90, h * 0.85);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                // Rising bubbles
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.25)';
+                this.menuBgBubbles.forEach(b => {
+                    b.y -= b.vy * dt;
+                    if (b.y < -20) {
+                        b.y = h + 20;
+                        b.x = Math.random() * w;
+                    }
+                    ctx.beginPath();
+                    ctx.arc(b.x + Math.sin(this.elapsed * 2 + b.y * 0.02) * 8, b.y, b.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            renderGameplay() {
+                const ctx = this.ctx;
+                const world = this.world;
+                const sub = this.sub;
+                const w = this.viewW;
+                const h = this.viewH;
+
+                // 1. Water Depth Gradient Backdrop
+                const bg = ctx.createLinearGradient(0, 0, 0, h);
+                if (world.theme === 'shallow') {
+                    bg.addColorStop(0, '#0e7490');
+                    bg.addColorStop(0.55, '#0f4c68');
+                    bg.addColorStop(1, '#082f49');
+                } else if (world.theme === 'deep') {
+                    bg.addColorStop(0, '#091e3a');
+                    bg.addColorStop(1, '#030b1a');
+                } else {
+                    bg.addColorStop(0, '#08061a');
+                    bg.addColorStop(1, '#020208');
+                }
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, w, h);
+
+                ctx.save();
+                const shakeX = (Math.random() - 0.5) * this.camera.shake;
+                const shakeY = (Math.random() - 0.5) * this.camera.shake;
+                ctx.translate(-this.camera.x + shakeX, -this.camera.y + shakeY);
+
+                // 2. Shallow Ocean Sunbeams & Swaying Kelp
+                if (world.theme === 'shallow') {
+                    for (let i = 0; i < 10; i++) {
+                        const rx = 250 + i * 260 + Math.sin(this.elapsed * 0.6 + i) * 35;
+                        const rGrad = ctx.createLinearGradient(rx, 0, rx + 60, 1100);
+                        rGrad.addColorStop(0, 'rgba(165, 243, 252, 0.16)');
+                        rGrad.addColorStop(1, 'rgba(165, 243, 252, 0)');
+                        ctx.fillStyle = rGrad;
+                        ctx.beginPath();
+                        ctx.moveTo(rx - 30, 0);
+                        ctx.lineTo(rx + 45, 0);
+                        ctx.lineTo(rx + 140, 1100);
+                        ctx.lineTo(rx - 80, 1100);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    ctx.strokeStyle = '#10b981';
+                    ctx.lineWidth = 6;
+                    ctx.lineCap = 'round';
+                    world.kelp.forEach(k => {
+                        ctx.beginPath();
+                        ctx.moveTo(k.x, k.y);
+                        const sway = Math.sin(this.elapsed * 2 + k.phase) * 24;
+                        ctx.quadraticCurveTo(k.x + sway, k.y - k.height * 0.5, k.x + sway * 1.4, k.y - k.height);
+                        ctx.stroke();
+                    });
+
+                    // Ambient fish
+                    world.fishSchools.forEach(f => {
+                        ctx.fillStyle = f.hue;
+                        ctx.beginPath();
+                        ctx.ellipse(f.x, f.y, f.size * 1.6, f.size * 0.8, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                }
+
+                // 3. Ocean Currents
+                world.currents.forEach(c => {
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.1)';
+                    ctx.fillRect(c.x, c.y, c.w, c.h);
+                    ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+                    ctx.lineWidth = 2;
+                    const offset = (this.elapsed * 90) % 60;
+                    for (let gx = c.x + 20; gx < c.x + c.w - 20; gx += 60) {
+                        for (let gy = c.y + 20; gy < c.y + c.h - 20; gy += 45) {
+                            ctx.beginPath();
+                            ctx.moveTo(gx + (c.vx !== 0 ? offset * 0.5 : 0), gy + (c.vy !== 0 ? offset * 0.5 : 0));
+                            ctx.lineTo(gx + (c.vx !== 0 ? offset * 0.5 + 16 : 0), gy + (c.vy !== 0 ? offset * 0.5 + 16 : 0));
+                            ctx.stroke();
+                        }
+                    }
+                });
+
+                // 4. Repair & Upgrade Stations
+                world.stations.forEach(st => {
+                    ctx.save();
+                    ctx.translate(st.x, st.y);
+                    ctx.fillStyle = 'rgba(45, 212, 191, 0.14)';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, st.r + 18, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.strokeStyle = '#2dd4bf';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.roundRect(-42, -32, 84, 64, 14);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#2dd4bf';
+                    ctx.font = '700 11px "JetBrains Mono"';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('REPAIR BAY', 0, -6);
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText('[E] DOCK', 0, 12);
+                    ctx.restore();
+                });
+
+                // 5. Exit Portal / Extraction Buoy
+                const ex = world.exit;
+                ctx.save();
+                ctx.translate(ex.x, ex.y);
+                ctx.strokeStyle = ex.active ? '#2dd4bf' : '#64748b';
+                ctx.lineWidth = 4;
+                ctx.setLineDash([10, 8]);
+                ctx.rotate(this.elapsed * 0.8);
+                ctx.beginPath();
+                ctx.arc(0, 0, ex.r, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.rotate(-this.elapsed * 0.8);
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = ex.active ? 'rgba(45, 212, 191, 0.25)' : 'rgba(100, 116, 139, 0.15)';
+                ctx.beginPath();
+                ctx.arc(0, 0, ex.r * 0.78, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = ex.active ? '#ffffff' : '#94a3b8';
+                ctx.font = '700 11px "Exo 2"';
+                ctx.textAlign = 'center';
+                ctx.fillText(ex.label, 0, -4);
+                ctx.fillStyle = ex.active ? '#2dd4bf' : '#fbbf24';
+                ctx.fillText(ex.active ? 'READY FOR EXTRACT' : 'LOCKED', 0, 12);
+                ctx.restore();
+
+                // 6. Resources (Pearls, Nodules, Crystals, Treasures)
+                world.resources.forEach(res => {
+                    if (res.collected) return;
+                    const by = res.y + Math.sin(res.bobOffset) * 5;
+                    ctx.save();
+                    ctx.translate(res.x, by);
+
+                    const glowColor = res.type === 'pearl' ? '#fde047' : res.type === 'nodule' ? '#38bdf8' : res.type === 'treasure' ? '#fbbf24' : '#c084fc';
+                    ctx.fillStyle = glowColor;
+                    ctx.shadowColor = glowColor;
+                    ctx.shadowBlur = 14;
+
+                    if (res.type === 'pearl' || res.type === 'nodule') {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, res.r * 0.75, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        // Diamond crystal / relic shape
+                        ctx.beginPath();
+                        ctx.moveTo(0, -res.r);
+                        ctx.lineTo(res.r * 0.8, 0);
+                        ctx.lineTo(0, res.r);
+                        ctx.lineTo(-res.r * 0.8, 0);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                });
+
+                // 7. Level 3 Ancient Energy Core
+                if (world.ancientCore && !world.ancientCore.collected) {
+                    const c = world.ancientCore;
+                    ctx.save();
+                    ctx.translate(c.x, c.y);
+                    const pulseR = c.r + Math.sin(c.pulse) * 6;
+                    ctx.strokeStyle = '#e879f9';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, pulseR + 10, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#c084fc';
+                    ctx.shadowColor = '#e879f9';
+                    ctx.shadowBlur = 24;
+                    ctx.rotate(this.elapsed * 1.5);
+                    ctx.fillRect(-16, -16, 32, 32);
+                    ctx.restore();
+                }
+
+                // 8. Obstacles & Terrain Rocks
+                world.obstacles.forEach(obs => {
+                    ctx.fillStyle = obs.color;
+                    ctx.beginPath();
+                    ctx.arc(obs.x, obs.y, obs.r, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = obs.accent;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(obs.x, obs.y, obs.r - 4, -Math.PI * 0.8, -Math.PI * 0.15);
+                    ctx.stroke();
+                });
+
+                // 9. Falling Boulders & Arcane Traps
+                world.boulders.forEach(b => {
+                    ctx.save();
+                    ctx.translate(b.x, b.y);
+                    ctx.rotate(b.rot);
+                    ctx.fillStyle = '#475569';
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                });
+
+                world.traps.forEach(tr => {
+                    ctx.save();
+                    ctx.translate(tr.x, tr.y);
+                    ctx.fillStyle = tr.active ? 'rgba(232, 121, 249, 0.35)' : 'rgba(192, 132, 252, 0.1)';
+                    ctx.strokeStyle = tr.active ? '#f0abfc' : '#6b21a8';
+                    ctx.lineWidth = tr.active ? 3 : 1.5;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, tr.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                });
+
+                // 10. Enemies (Anglerfish & Jellyfish)
+                world.enemies.forEach(en => {
+                    ctx.save();
+                    ctx.translate(en.x, en.y);
+                    if (en.stunTimer > 0) ctx.globalAlpha = 0.55;
+
+                    if (en.type === 'angler') {
+                        const dir = en.vx >= 0 ? 1 : -1;
+                        ctx.scale(dir, 1);
+                        ctx.fillStyle = '#4c1d95';
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, 26, 18, 0, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        // Glowing lure
+                        ctx.strokeStyle = '#a78bfa';
+                        ctx.beginPath();
+                        ctx.moveTo(14, -12);
+                        ctx.quadraticCurveTo(28, -26, 32, -10);
+                        ctx.stroke();
+                        ctx.fillStyle = '#fef08a';
+                        ctx.beginPath();
+                        ctx.arc(32, -10, 5, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        // Electric Jellyfish
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.65)';
+                        ctx.beginPath();
+                        ctx.arc(0, -4, 20, Math.PI, 0);
+                        ctx.fill();
+                        ctx.strokeStyle = '#7dd3fc';
+                        ctx.lineWidth = 2;
+                        for (let tx = -12; tx <= 12; tx += 8) {
+                            ctx.beginPath();
+                            ctx.moveTo(tx, -4);
+                            ctx.lineTo(tx + Math.sin(this.elapsed * 6 + tx) * 4, 22);
+                            ctx.stroke();
+                        }
+                    }
+                    ctx.restore();
+                });
+
+                // 11. Abyssal Leviathan Boss (Level 3)
+                if (world.leviathan) {
+                    const lev = world.leviathan;
+                    // Body segments
+                    for (let i = lev.segments.length - 1; i >= 0; i--) {
+                        const seg = lev.segments[i];
+                        const segR = Math.max(10, lev.r * (1 - i * 0.048));
+                        ctx.fillStyle = lev.state === 'stunned' ? '#38bdf8' : (i % 2 === 0 ? '#581c87' : '#3b0764');
+                        ctx.beginPath();
+                        ctx.arc(seg.x, seg.y, segR, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    // Head
+                    ctx.save();
+                    ctx.translate(lev.x, lev.y);
+                    ctx.rotate(lev.angle);
+                    ctx.fillStyle = lev.state === 'stunned' ? '#0284c7' : '#7e22ce';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 42, 28, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Glowing eyes
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.beginPath();
+                    ctx.arc(18, -11, 5, 0, Math.PI * 2);
+                    ctx.arc(18, 11, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // 12. Player Submarine Sprite
+                this.renderSubmarine(ctx, sub);
+
+                // 13. Particles, Sonar Rings & Floating Combat/Pickup Text
+                this.particles.forEach(p => {
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+
+                this.sonarWaves.forEach(sw => {
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${sw.alpha})`;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+                    ctx.stroke();
+                });
+
+                this.floatingTexts.forEach(ft => {
+                    ctx.globalAlpha = Math.max(0, ft.alpha);
+                    ctx.fillStyle = ft.color;
+                    ctx.font = '700 13px "JetBrains Mono"';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(ft.text, ft.x, ft.y);
+                });
+                ctx.globalAlpha = 1;
+
+                ctx.restore();
+
+                // 14. Dynamic Darkness & Submarine Spotlight Cone (Levels 2 & 3)
+                if (world.ambientDarkness > 0.1) {
+                    this.renderLightingOverlay(ctx, w, h, sub, world.ambientDarkness);
+                }
+            }
+
+            renderSubmarine(ctx, sub) {
+                ctx.save();
+                ctx.translate(sub.x, sub.y);
+                if (sub.invulnTimer > 0 && Math.floor(sub.invulnTimer * 14) % 2 === 0) {
+                    ctx.globalAlpha = 0.45;
+                }
+                ctx.scale(sub.facing, 1);
+                ctx.rotate(sub.angle);
+
+                // Propeller blades
+                const propH = 12 + Math.sin(sub.propAngle) * 6;
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(-33, -propH, 5, propH * 2);
+
+                // Conning tower
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath();
+                ctx.roundRect(-8, -24, 18, 12, 5);
+                ctx.fill();
+
+                // Main yellow/amber hull
+                const hullGrad = ctx.createLinearGradient(0, -16, 0, 16);
+                hullGrad.addColorStop(0, '#fbbf24');
+                hullGrad.addColorStop(1, '#b45309');
+                ctx.fillStyle = hullGrad;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 28, 16, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#fef3c7';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Viewport dome
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(14, -2, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#e0f2fe';
+                ctx.beginPath();
+                ctx.arc(16, -4, 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            renderLightingOverlay(ctx, w, h, sub, darkness) {
+                const screenX = sub.x - this.camera.x;
+                const screenY = sub.y - this.camera.y;
+
+                ctx.save();
+                // Create offscreen-style radial cutout using destination-out on a dark layer
+                const lightCanvas = this._lightCanvas || (this._lightCanvas = document.createElement('canvas'));
+                if (lightCanvas.width !== w || lightCanvas.height !== h) {
+                    lightCanvas.width = w;
+                    lightCanvas.height = h;
+                }
+                const lctx = lightCanvas.getContext('2d');
+                lctx.globalCompositeOperation = 'source-over';
+                lctx.clearRect(0, 0, w, h);
+                lctx.fillStyle = `rgba(2, 6, 18, ${darkness})`;
+                lctx.fillRect(0, 0, w, h);
+
+                lctx.globalCompositeOperation = 'destination-out';
+
+                // Ambient aura around submarine
+                const aura = lctx.createRadialGradient(screenX, screenY, 25, screenX, screenY, sub.spotlightRadius * 0.85);
+                aura.addColorStop(0, 'rgba(0,0,0,1)');
+                aura.addColorStop(1, 'rgba(0,0,0,0)');
+                lctx.fillStyle = aura;
+                lctx.beginPath();
+                lctx.arc(screenX, screenY, sub.spotlightRadius * 0.85, 0, Math.PI * 2);
+                lctx.fill();
+
+                // Forward headlight beam cone
+                const beamLen = sub.spotlightRadius * 1.75;
+                const dir = sub.facing;
+                const beamGrad = lctx.createRadialGradient(screenX, screenY, 10, screenX + dir * beamLen * 0.5, screenY, beamLen);
+                beamGrad.addColorStop(0, 'rgba(0,0,0,0.95)');
+                beamGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                lctx.fillStyle = beamGrad;
+                lctx.beginPath();
+                lctx.moveTo(screenX, screenY);
+                lctx.lineTo(screenX + dir * beamLen, screenY - beamLen * 0.45);
+                lctx.lineTo(screenX + dir * beamLen, screenY + beamLen * 0.45);
+                lctx.closePath();
+                lctx.fill();
+
+                ctx.drawImage(lightCanvas, 0, 0);
+                ctx.restore();
+            }
+
+            renderMinimap() {
+                const mctx = this.miniCtx;
+                const mw = this.miniCanvas.width;
+                const mh = this.miniCanvas.height;
+                const world = this.world;
+
+                mctx.clearRect(0, 0, mw, mh);
+                const sx = mw / world.width;
+                const sy = mh / world.height;
+
+                // Obstacles
+                mctx.fillStyle = 'rgba(100, 116, 139, 0.45)';
+                world.obstacles.forEach(o => {
+                    if (o.type === 'wall') return;
+                    mctx.beginPath();
+                    mctx.arc(o.x * sx, o.y * sy, Math.max(2, o.r * sx), 0, Math.PI * 2);
+                    mctx.fill();
+                });
+
+                // Uncollected Resources
+                mctx.fillStyle = '#fbbf24';
+                world.resources.forEach(r => {
+                    if (!r.collected) {
+                        mctx.fillRect(r.x * sx - 1.5, r.y * sy - 1.5, 3, 3);
+                    }
+                });
+
+                // Stations
+                mctx.fillStyle = '#2dd4bf';
+                world.stations.forEach(st => {
+                    mctx.fillRect(st.x * sx - 3, st.y * sy - 3, 6, 6);
+                });
+
+                // Ancient Core
+                if (world.ancientCore && !world.ancientCore.collected) {
+                    mctx.fillStyle = '#e879f9';
+                    mctx.beginPath();
+                    mctx.arc(world.ancientCore.x * sx, world.ancientCore.y * sy, 4, 0, Math.PI * 2);
+                    mctx.fill();
+                }
+
+                // Leviathan
+                if (world.leviathan) {
+                    mctx.fillStyle = '#f43f5e';
+                    mctx.beginPath();
+                    mctx.arc(world.leviathan.x * sx, world.leviathan.y * sy, 4.5, 0, Math.PI * 2);
+                    mctx.fill();
+                }
+
+                // Exit Portal
+                mctx.strokeStyle = world.exit.active ? '#2dd4bf' : '#94a3b8';
+                mctx.lineWidth = 2;
+                mctx.beginPath();
+                mctx.arc(world.exit.x * sx, world.exit.y * sy, 5, 0, Math.PI * 2);
+                mctx.stroke();
+
+                // Player Submarine Dot
+                mctx.fillStyle = '#ffffff';
+                mctx.beginPath();
+                mctx.arc(this.sub.x * sx, this.sub.y * sy, 3.5, 0, Math.PI * 2);
+                mctx.fill();
+            }
+
+            updateHUD() {
+                const sub = this.sub;
+                const world = this.world;
+
+                const hullPct = Math.round((sub.hull / sub.maxHull) * 100);
+                document.getElementById('hud-hull-val').textContent = `${hullPct}%`;
+                document.getElementById('hud-hull-bar').style.width = `${hullPct}%`;
+
+                if (world.useVitals) {
+                    const o2Pct = Math.round((sub.o2 / sub.maxO2) * 100);
+                    const fuelPct = Math.round((sub.fuel / sub.maxFuel) * 100);
+                    document.getElementById('hud-o2-val').textContent = `${o2Pct}%`;
+                    document.getElementById('hud-o2-bar').style.width = `${o2Pct}%`;
+                    document.getElementById('hud-fuel-val').textContent = `${fuelPct}%`;
+                    document.getElementById('hud-fuel-bar').style.width = `${fuelPct}%`;
+                }
+
+                const sonarReady = sub.sonarCooldown <= 0;
+                const sonarPct = sonarReady ? 100 : Math.round((1 - sub.sonarCooldown / sub.sonarMaxCooldown) * 100);
+                document.getElementById('hud-sonar-val').textContent = sonarReady ? 'READY' : `${sub.sonarCooldown.toFixed(1)}s`;
+                document.getElementById('hud-sonar-bar').style.width = `${sonarPct}%`;
+
+                const meta = LEVEL_METADATA[world.levelNum - 1];
+                document.getElementById('hud-level-name').textContent = `SECTOR 0${world.levelNum} // ${meta.name.toUpperCase()}`;
+
+                // Dynamic Objective Text
+                let objText = '';
+                if (sub.collected < world.targetResources) {
+                    objText = `Gather Resources (${sub.collected}/${world.targetResources})`;
+                } else if (world.requiresCore && !world.coreRecovered) {
+                    objText = 'Recover the Ancient Energy Core in the Inner Sanctum!';
+                } else {
+                    objText = `Proceed to ${world.exit.label}!`;
+                }
+                document.getElementById('hud-objective').textContent = objText;
+
+                document.getElementById('hud-resources').textContent = `CARGO: ${sub.collected}/${world.targetResources}`;
+                document.getElementById('hud-credits').textContent = `SCRAP: ${this.storage.data.credits}`;
+                document.getElementById('hud-score').textContent = `SCORE: ${sub.score}`;
+            }
+        }
+
+        // Boot Game on Window Load
+        window.addEventListener('load', () => {
+            window.abyssalGame = new AbyssalGame();
+        });
+    </script>
+</body>
+
+</html>
