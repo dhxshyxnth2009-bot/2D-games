@@ -1,0 +1,3017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GRANARY STROBOSCOPE — Industrial Horror Survival</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: #070809;
+    color: #d8d4c8;
+    font-family: 'Courier New', Courier, monospace;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #game-shell {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #121417 0%, #050506 100%);
+  }
+  #canvas-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.95), 0 0 2px #3b3830;
+    border: 2px solid #2a2823;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #0b0c0e;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+  }
+  /* Reliable DOM Overlay Menus so clicks ALWAYS work on every browser/iframe */
+  #ui-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .menu-panel {
+    pointer-events: auto;
+    background: rgba(11, 13, 17, 0.92);
+    border: 2px solid #e6a132;
+    border-radius: 8px;
+    padding: 24px 28px;
+    max-width: 92%;
+    max-height: 92%;
+    overflow-y: auto;
+    text-align: center;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
+  }
+  .menu-panel.title-mode {
+    background: rgba(8, 10, 13, 0.78);
+    border-color: rgba(230, 161, 50, 0.55);
+  }
+  .tag-line {
+    color: #e6a132;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .game-title {
+    color: #f4f1ea;
+    font-size: clamp(24px, 4.5vw, 44px);
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    text-shadow: 0 0 18px rgba(230, 161, 50, 0.35);
+  }
+  .sub-title {
+    color: #8b929e;
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 280px;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+  .ui-btn {
+    background: #191d24;
+    border: 1.5px solid #47505e;
+    color: #f0ece1;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 11px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, transform 0.08s;
+  }
+  .ui-btn:hover, .ui-btn:focus {
+    background: #2d3440;
+    border-color: #fff2d6;
+    outline: none;
+  }
+  .ui-btn:active {
+    transform: scale(0.98);
+  }
+  .ui-btn.primary {
+    background: #9c6a1b;
+    border-color: #e6a132;
+    color: #fff9eb;
+  }
+  .ui-btn.primary:hover, .ui-btn.primary:focus {
+    background: #e6a132;
+    color: #0b0c0e;
+  }
+  .sector-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(115px, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+    text-align: left;
+  }
+  @media (max-width: 720px) {
+    .sector-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .sector-card {
+    background: #181c23;
+    border: 1.5px solid #e6a132;
+    border-radius: 6px;
+    padding: 9px;
+    cursor: pointer;
+    font-family: inherit;
+    color: #dcd8cc;
+    text-align: left;
+  }
+  .sector-card:hover {
+    background: #272d38;
+    border-color: #fff;
+  }
+  .sector-card.cleared {
+    border-color: #49c96b;
+  }
+  .sector-card.locked {
+    background: #121418;
+    border-color: #2c313a;
+    color: #555b66;
+    cursor: not-allowed;
+  }
+  .manual-list {
+    text-align: left;
+    margin: 14px 0 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .manual-row {
+    background: #161a21;
+    padding: 8px 12px;
+    border-radius: 4px;
+    display: flex;
+    gap: 12px;
+  }
+  .manual-key {
+    color: #e6a132;
+    font-weight: bold;
+    min-width: 155px;
+  }
+  /* Subtle Top-Right Quick Controls Bar during active play */
+  #quick-hud-bar {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    z-index: 12;
+    display: none;
+    gap: 6px;
+  }
+  .mini-btn {
+    background: #191d24;
+    border: 1px solid #47505e;
+    color: #e0dcd0;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 5px 9px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .mini-btn:hover {
+    border-color: #e6a132;
+    color: #e6a132;
+  }
+  #controls-hint-bar {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10, 12, 15, 0.72);
+    border: 1px solid rgba(71, 80, 94, 0.5);
+    color: #9aa1ad;
+    font-size: 10px;
+    padding: 2px 10px;
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 8;
+    white-space: nowrap;
+  }
+  /* Mobile Touch Controls Overlay */
+  #touch-controls {
+    display: none;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .touch-cluster {
+    position: absolute;
+    bottom: 18px;
+    pointer-events: auto;
+    display: flex;
+    gap: 10px;
+  }
+  #touch-dpad {
+    left: 18px;
+    display: grid;
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(3, 46px);
+    gap: 4px;
+  }
+  #touch-actions {
+    right: 18px;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .t-btn {
+    background: rgba(24, 26, 30, 0.75);
+    border: 1px solid rgba(212, 168, 87, 0.5);
+    color: #e2c07d;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+  .t-btn:active {
+    background: rgba(212, 168, 87, 0.35);
+    transform: scale(0.95);
+  }
+  .t-act {
+    padding: 11px 14px;
+    min-width: 78px;
+  }
+  @media (pointer: coarse) {
+    #touch-controls { display: block; }
+  }
+</style>
+</head>
+<body>
+<div id="game-shell">
+  <div id="canvas-wrap">
+    <canvas id="gameCanvas" width="960" height="640" tabindex="0"></canvas>
+    <div id="quick-hud-bar">
+      <button class="mini-btn" id="btn-hud-audio" type="button">AUDIO: ON</button>
+      <button class="mini-btn" id="btn-hud-restart" type="button">RESTART [R]</button>
+      <button class="mini-btn" id="btn-hud-pause" type="button">PAUSE [P]</button>
+    </div>
+    <div id="controls-hint-bar">MOVE: WASD / ARROWS  |  SPRINT: SHIFT  |  INTERACT: E  |  STROBE FLASH: SPACE / CLICK  |  LAMP: F</div>
+    <div id="ui-overlay"></div>
+  </div>
+</div>
+
+<!-- Touch Controls for Mobile/Tablet -->
+<div id="touch-controls">
+  <div id="touch-dpad" class="touch-cluster">
+    <div></div>
+    <button class="t-btn" data-key="ArrowUp" type="button">▲</button>
+    <div></div>
+    <button class="t-btn" data-key="ArrowLeft" type="button">◄</button>
+    <button class="t-btn" data-key="ArrowDown" type="button">▼</button>
+    <button class="t-btn" data-key="ArrowRight" type="button">►</button>
+    <div></div><div></div><div></div>
+  </div>
+  <div id="touch-actions" class="touch-cluster">
+    <div style="display:flex;gap:8px;">
+      <button class="t-btn t-act" data-key="Space" type="button">STROBE</button>
+      <button class="t-btn t-act" data-key="KeyE" type="button">USE [E]</button>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="t-btn t-act" data-key="ShiftLeft" type="button">SPRINT</button>
+      <button class="t-btn t-act" data-key="KeyP" type="button">PAUSE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * GRANARY STROBOSCOPE — COMPLETE 25-PHASE INDUSTRIAL HORROR SURVIVAL ENGINE
+ * ============================================================================
+ */
+
+'use strict';
+
+// ============================================================================
+// PHASE 1: CORE CONSTANTS & CONFIGURATION
+// ============================================================================
+const CANVAS_W = 960;
+const CANVAS_H = 640;
+const HUD_H = 54;
+const PLAY_TOP = HUD_H;
+const PLAY_H = CANVAS_H - HUD_H;
+const FIXED_DT = 1 / 60;
+const SAVE_KEY = 'granary_stroboscope_save_v2';
+
+const COLORS = {
+  bgDark: '#090a0c',
+  floorMetal: '#191c20',
+  wallSteel: '#2b3038',
+  wallHighlight: '#414854',
+  amber: '#e6a132',
+  strobeWhite: '#eef6ff',
+  dangerRed: '#d93829',
+  electricCyan: '#4be3ff',
+  hudBg: '#0d0f12',
+  hudBorder: '#2c313a',
+  textMain: '#e0dcd0',
+  textDim: '#888b92'
+};
+
+// ============================================================================
+// PHASE 2: SAFE PROCEDURAL WEB AUDIO SYNTHESIZER (NEVER BLOCKS STARTUP)
+// ============================================================================
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.droneOsc = null;
+    this.droneGain = null;
+    this.heartbeatTimer = 0;
+  }
+
+  unlock() {
+    try {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      if (!this.droneOsc && this.ctx.state === 'running') {
+        this.startAmbientDrone();
+      }
+    } catch (e) {
+      // Audio blocked or unsupported; continue silently without interrupting game
+    }
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    try {
+      if (this.droneGain && this.ctx) {
+        this.droneGain.gain.setTargetAtTime(this.muted ? 0 : 0.035, this.ctx.currentTime, 0.05);
+      }
+    } catch (e) {}
+    return this.muted;
+  }
+
+  startAmbientDrone() {
+    try {
+      if (!this.ctx || this.droneOsc) return;
+      const osc = this.ctx.createOscillator();
+      const filter = this.ctx.createBiquadFilter();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.value = 46;
+      filter.type = 'lowpass';
+      filter.frequency.value = 115;
+      gain.gain.value = this.muted ? 0 : 0.035;
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      this.droneOsc = osc;
+      this.droneGain = gain;
+    } catch (e) {}
+  }
+
+  playTone(freq, type, duration, vol = 0.12, slideFreq = null) {
+    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideFreq) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideFreq), now + duration);
+      }
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    } catch (e) {}
+  }
+
+  playNoise(duration, filterFreq = 800, vol = 0.1, filterType = 'bandpass') {
+    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    try {
+      const bufferSize = Math.max(1, Math.floor(this.ctx.sampleRate * duration));
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = filterType;
+      filter.frequency.value = filterFreq;
+
+      const gain = this.ctx.createGain();
+      const now = this.ctx.currentTime;
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      noise.start(now);
+    } catch (e) {}
+  }
+
+  sfxStep(sprint = false) {
+    this.playNoise(0.06, sprint ? 520 : 340, sprint ? 0.08 : 0.04, 'lowpass');
+    this.playTone(sprint ? 95 : 75, 'triangle', 0.05, sprint ? 0.06 : 0.03, 40);
+  }
+
+  sfxStrobe() {
+    this.playTone(920, 'square', 0.07, 0.07, 240);
+    this.playNoise(0.08, 2200, 0.06, 'highpass');
+  }
+
+  sfxInteract() {
+    this.playTone(320, 'triangle', 0.09, 0.11, 540);
+  }
+
+  sfxBreaker() {
+    this.playTone(140, 'sawtooth', 0.14, 0.14, 65);
+    this.playTone(480, 'sine', 0.18, 0.09, 720);
+  }
+
+  sfxValve() {
+    this.playNoise(0.22, 650, 0.09, 'bandpass');
+    this.playTone(180, 'triangle', 0.2, 0.08, 120);
+  }
+
+  sfxPickup() {
+    this.playTone(523.25, 'sine', 0.1, 0.11);
+    setTimeout(() => this.playTone(659.25, 'sine', 0.14, 0.11), 70);
+  }
+
+  sfxDoorOpen() {
+    this.playTone(110, 'sawtooth', 0.45, 0.12, 165);
+    this.playNoise(0.4, 300, 0.1, 'lowpass');
+  }
+
+  sfxPressSlam() {
+    this.playTone(68, 'sawtooth', 0.22, 0.13, 28);
+    this.playNoise(0.18, 240, 0.12, 'lowpass');
+  }
+
+  sfxZap() {
+    this.playTone(760, 'sawtooth', 0.14, 0.1, 190);
+    this.playNoise(0.12, 3200, 0.08, 'highpass');
+  }
+
+  sfxStalkerAlert() {
+    this.playTone(135, 'sawtooth', 0.55, 0.15, 58);
+    this.playTone(142, 'square', 0.55, 0.1, 54);
+  }
+
+  sfxHeartbeat() {
+    this.playTone(62, 'sine', 0.11, 0.16, 35);
+    setTimeout(() => this.playTone(54, 'sine', 0.14, 0.12, 30), 130);
+  }
+
+  sfxDeath() {
+    this.playTone(160, 'sawtooth', 0.7, 0.18, 32);
+    this.playNoise(0.6, 400, 0.16, 'lowpass');
+  }
+
+  sfxLevelWin() {
+    const notes = [392.0, 493.88, 587.33, 783.99];
+    notes.forEach((n, idx) => {
+      setTimeout(() => this.playTone(n, 'triangle', 0.22, 0.12), idx * 95);
+    });
+  }
+}
+
+const sfx = new SoundEngine();
+
+// ============================================================================
+// PHASE 3: INPUT HANDLER & COLLISION/PHYSICS UTILITIES
+// ============================================================================
+class InputManager {
+  constructor() {
+    this.keys = {};
+    this.justPressed = {};
+    this.mouse = { x: CANVAS_W / 2, y: CANVAS_H / 2, down: false, clicked: false };
+
+    window.addEventListener('keydown', (e) => {
+      sfx.unlock();
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        if (document.activeElement && document.activeElement.tagName !== 'BUTTON') {
+          e.preventDefault();
+        }
+      }
+      if (!this.keys[e.code]) {
+        this.justPressed[e.code] = true;
+      }
+      this.keys[e.code] = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      this.keys[e.code] = false;
+    });
+
+    document.querySelectorAll('.t-btn').forEach((btn) => {
+      const code = btn.dataset.key;
+      if (!code) return;
+      btn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        sfx.unlock();
+        if (!this.keys[code]) this.justPressed[code] = true;
+        this.keys[code] = true;
+      });
+      btn.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        this.keys[code] = false;
+      });
+    });
+  }
+
+  attachCanvas(canvas) {
+    const updatePos = (clientX, clientY) => {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        this.mouse.x = ((clientX - rect.left) / rect.width) * CANVAS_W;
+        this.mouse.y = ((clientY - rect.top) / rect.height) * CANVAS_H;
+      }
+    };
+
+    canvas.addEventListener('mousemove', (e) => updatePos(e.clientX, e.clientY));
+    canvas.addEventListener('mousedown', (e) => {
+      sfx.unlock();
+      canvas.focus();
+      updatePos(e.clientX, e.clientY);
+      this.mouse.down = true;
+      this.mouse.clicked = true;
+    });
+    window.addEventListener('mouseup', () => {
+      this.mouse.down = false;
+    });
+    canvas.addEventListener('touchstart', (e) => {
+      sfx.unlock();
+      if (e.touches.length > 0) {
+        updatePos(e.touches[0].clientX, e.touches[0].clientY);
+        this.mouse.down = true;
+        this.mouse.clicked = true;
+      }
+    }, { passive: true });
+  }
+
+  isDown(code) {
+    return !!this.keys[code];
+  }
+
+  wasPressed(code) {
+    return !!this.justPressed[code];
+  }
+
+  endFrame() {
+    this.justPressed = {};
+    this.mouse.clicked = false;
+  }
+}
+
+const input = new InputManager();
+
+function aabbOverlap(a, b) {
+  return (
+    a.x < b.x + b.w &&
+    a.x + a.w > b.x &&
+    a.y < b.y + b.h &&
+    a.y + a.h > b.y
+  );
+}
+
+function dist(x1, y1, x2, y2) {
+  return Math.hypot(x2 - x1, y2 - y1);
+}
+
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+// Canvas roundRect compatibility helper
+function fillRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(x, y, w, h, r);
+  } else {
+    ctx.rect(x, y, w, h);
+  }
+  ctx.fill();
+}
+
+// ============================================================================
+// PHASE 4 & 6: PROCEDURAL SPRITE RENDERERS
+// ============================================================================
+const SpriteArt = {
+  drawPlayer(ctx, p, time) {
+    ctx.save();
+    ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+
+    const walkCycle = p.moving ? Math.sin(time * (p.sprinting ? 18 : 11)) : 0;
+    const bob = Math.abs(walkCycle) * 2;
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 11, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Boots / Legs
+    ctx.fillStyle = '#1b1d21';
+    ctx.fillRect(-7, 4 + walkCycle * 3, 5, 8);
+    ctx.fillRect(2, 4 - walkCycle * 3, 5, 8);
+
+    // Inspector Trench Coat / Work Jacket
+    ctx.fillStyle = '#3a4654';
+    fillRoundRect(ctx, -9, -7 - bob, 18, 15, 4);
+    ctx.strokeStyle = '#1d242c';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // High-visibility safety vest stripes
+    ctx.fillStyle = '#d48b28';
+    ctx.fillRect(-7, -5 - bob, 3, 11);
+    ctx.fillRect(4, -5 - bob, 3, 11);
+
+    // Arms
+    ctx.fillStyle = '#2d3742';
+    if (p.pushing) {
+      ctx.save();
+      ctx.rotate(p.facingAngle);
+      ctx.fillRect(4, -8, 10, 4);
+      ctx.fillRect(4, 4, 10, 4);
+      ctx.restore();
+    } else {
+      ctx.fillRect(-11, -4 - bob - walkCycle * 2, 3, 9);
+      ctx.fillRect(8, -4 - bob + walkCycle * 2, 3, 9);
+    }
+
+    // Yellow Industrial Hard Hat
+    ctx.fillStyle = '#e3a62b';
+    ctx.beginPath();
+    ctx.arc(0, -10 - bob, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#6e4a0c';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Hard hat rim & headlamp emitter oriented toward facingAngle
+    ctx.save();
+    ctx.rotate(p.facingAngle);
+    ctx.fillStyle = '#f2be49';
+    ctx.beginPath();
+    ctx.ellipse(3, 0, 6, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#22262b';
+    ctx.fillRect(5, -3, 4, 6);
+    ctx.fillStyle = p.headlampOn ? '#fff6cc' : '#555';
+    ctx.fillRect(8, -2, 2, 4);
+    ctx.restore();
+
+    ctx.restore();
+  },
+
+  drawCrate(ctx, c) {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.fillStyle = '#5c4128';
+    fillRoundRect(ctx, 0, 0, c.w, c.h, 3);
+
+    ctx.strokeStyle = '#3b2817';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, c.w - 2, c.h - 2);
+    ctx.beginPath();
+    ctx.moveTo(0, c.h * 0.33);
+    ctx.lineTo(c.w, c.h * 0.33);
+    ctx.moveTo(0, c.h * 0.66);
+    ctx.lineTo(c.w, c.h * 0.66);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#757d87';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(3, 3);
+    ctx.lineTo(c.w - 3, c.h - 3);
+    ctx.stroke();
+
+    ctx.fillStyle = '#8b939e';
+    const b = 5;
+    ctx.fillRect(0, 0, b, b);
+    ctx.fillRect(c.w - b, 0, b, b);
+    ctx.fillRect(0, c.h - b, b, b);
+    ctx.fillRect(c.w - b, c.h - b, b, b);
+    ctx.restore();
+  },
+
+  drawAuger(ctx, a, time) {
+    ctx.save();
+    ctx.fillStyle = '#181b20';
+    ctx.fillRect(a.x, a.y, a.w, a.h);
+    ctx.strokeStyle = '#474f59';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(a.x, a.y, a.w, a.h);
+
+    const horizontal = a.w >= a.h;
+    ctx.fillStyle = '#5b636e';
+    if (horizontal) {
+      ctx.fillRect(a.x, a.y + a.h * 0.4, a.w, a.h * 0.2);
+      const step = 18;
+      const offset = ((time * a.speed) % step + step) % step;
+      ctx.fillStyle = '#a3adb8';
+      for (let sx = a.x - step + offset; sx < a.x + a.w; sx += step) {
+        ctx.beginPath();
+        ctx.moveTo(Math.max(a.x, sx), a.y + 3);
+        ctx.lineTo(Math.min(a.x + a.w, sx + 9), a.y + 3);
+        ctx.lineTo(Math.min(a.x + a.w, sx + 15), a.y + a.h - 3);
+        ctx.lineTo(Math.max(a.x, sx + 6), a.y + a.h - 3);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else {
+      ctx.fillRect(a.x + a.w * 0.4, a.y, a.w * 0.2, a.h);
+      const step = 18;
+      const offset = ((time * a.speed) % step + step) % step;
+      ctx.fillStyle = '#a3adb8';
+      for (let sy = a.y - step + offset; sy < a.y + a.h; sy += step) {
+        ctx.beginPath();
+        ctx.moveTo(a.x + 3, Math.max(a.y, sy));
+        ctx.lineTo(a.x + a.w - 3, Math.max(a.y, sy + 6));
+        ctx.lineTo(a.x + a.w - 3, Math.min(a.y + a.h, sy + 15));
+        ctx.lineTo(a.x + 3, Math.min(a.y + a.h, sy + 9));
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    ctx.fillStyle = '#d48b28';
+    ctx.fillRect(a.x, a.y, 4, a.h);
+    ctx.fillRect(a.x + a.w - 4, a.y, 4, a.h);
+    ctx.restore();
+  },
+
+  drawPress(ctx, pr) {
+    ctx.save();
+    ctx.strokeStyle = '#3b424c';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(pr.x, pr.y, pr.w, pr.h);
+
+    const currentH = pr.h * pr.extension;
+    ctx.fillStyle = '#687382';
+    ctx.fillRect(pr.x + pr.w * 0.35, pr.y, pr.w * 0.3, currentH);
+
+    const headY = pr.y + Math.max(6, currentH - 14);
+    ctx.fillStyle = pr.blocked ? '#4a7c59' : '#8c3127';
+    ctx.fillRect(pr.x + 2, headY, pr.w - 4, 14);
+
+    ctx.fillStyle = '#e3a62b';
+    for (let hx = pr.x + 6; hx < pr.x + pr.w - 8; hx += 12) {
+      ctx.fillRect(hx, headY + 9, 6, 4);
+    }
+    ctx.restore();
+  },
+
+  drawConveyor(ctx, cv, time) {
+    ctx.save();
+    ctx.fillStyle = '#1b1f24';
+    ctx.fillRect(cv.x, cv.y, cv.w, cv.h);
+    ctx.strokeStyle = '#4c5460';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cv.x, cv.y, cv.w, cv.h);
+
+    ctx.strokeStyle = '#6b7582';
+    ctx.lineWidth = 2;
+    const spacing = 14;
+    if (Math.abs(cv.vx) >= Math.abs(cv.vy)) {
+      const dir = Math.sign(cv.vx) || 1;
+      const shift = ((time * Math.abs(cv.vx) * 0.6) % spacing) * dir;
+      for (let x = cv.x - spacing; x <= cv.x + cv.w + spacing; x += spacing) {
+        const px = x + shift;
+        if (px >= cv.x + 2 && px <= cv.x + cv.w - 2) {
+          ctx.beginPath();
+          ctx.moveTo(px, cv.y + 3);
+          ctx.lineTo(px, cv.y + cv.h - 3);
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = '#e6a132';
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText(dir > 0 ? '>>>' : '<<<', cv.x + cv.w / 2 - 11, cv.y + cv.h / 2 + 4);
+    } else {
+      const dir = Math.sign(cv.vy) || 1;
+      const shift = ((time * Math.abs(cv.vy) * 0.6) % spacing) * dir;
+      for (let y = cv.y - spacing; y <= cv.y + cv.h + spacing; y += spacing) {
+        const py = y + shift;
+        if (py >= cv.y + 2 && py <= cv.y + cv.h - 2) {
+          ctx.beginPath();
+          ctx.moveTo(cv.x + 3, py);
+          ctx.lineTo(cv.x + cv.w - 3, py);
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = '#e6a132';
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText(dir > 0 ? 'vvv' : '^^^', cv.x + cv.w / 2 - 11, cv.y + cv.h / 2 + 4);
+    }
+    ctx.restore();
+  },
+
+  drawValve(ctx, v) {
+    ctx.save();
+    ctx.translate(v.x + v.w / 2, v.y + v.h / 2);
+    ctx.fillStyle = '#333942';
+    ctx.fillRect(-14, -6, 28, 12);
+
+    ctx.rotate(v.angle);
+    ctx.strokeStyle = v.activated ? '#58b868' : '#d94b38';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-12, 0);
+    ctx.lineTo(12, 0);
+    ctx.moveTo(0, -12);
+    ctx.lineTo(0, 12);
+    ctx.stroke();
+
+    ctx.fillStyle = '#b8c0c8';
+    ctx.beginPath();
+    ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  },
+
+  drawBreaker(ctx, b) {
+    ctx.save();
+    ctx.fillStyle = '#252a32';
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = b.on ? '#58b868' : '#e6a132';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+
+    ctx.fillStyle = b.on ? '#49eb6c' : '#ff3b2f';
+    ctx.beginPath();
+    ctx.arc(b.x + b.w / 2, b.y + 7, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#cfd6de';
+    const leverY = b.on ? b.y + 12 : b.y + b.h - 10;
+    ctx.fillRect(b.x + 5, leverY, b.w - 10, 5);
+    ctx.restore();
+  },
+
+  drawDoor(ctx, d) {
+    ctx.save();
+    if (d.open) {
+      ctx.fillStyle = '#141916';
+      ctx.fillRect(d.x, d.y, d.w, d.h);
+      ctx.strokeStyle = '#3c8c54';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(d.x, d.y, d.w, d.h);
+      ctx.fillStyle = '#4be37a';
+      ctx.font = 'bold 10px monospace';
+      ctx.fillText('EXIT', d.x + d.w / 2 - 12, d.y + d.h / 2 + 4);
+    } else {
+      ctx.fillStyle = '#363c45';
+      ctx.fillRect(d.x, d.y, d.w, d.h);
+      ctx.strokeStyle = '#d94b38';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(d.x, d.y, d.w, d.h);
+
+      ctx.fillStyle = '#7b8491';
+      if (d.w > d.h) {
+        ctx.fillRect(d.x + 6, d.y + d.h * 0.35, d.w - 12, 4);
+        ctx.fillRect(d.x + 6, d.y + d.h * 0.65, d.w - 12, 4);
+      } else {
+        ctx.fillRect(d.x + d.w * 0.35, d.y + 6, 4, d.h - 12);
+        ctx.fillRect(d.x + d.w * 0.65, d.y + 6, 4, d.h - 12);
+      }
+    }
+    ctx.restore();
+  },
+
+  drawStalker(ctx, s, time, visibility) {
+    if (visibility <= 0.03) return;
+    ctx.save();
+    ctx.globalAlpha = clamp(visibility, 0, 1);
+    ctx.translate(s.x, s.y);
+
+    const jitterX = (Math.random() - 0.5) * 4;
+    const jitterY = (Math.random() - 0.5) * 4;
+    ctx.fillStyle = s.isHarvester ? 'rgba(180, 25, 20, 0.32)' : 'rgba(15, 18, 24, 0.65)';
+    ctx.beginPath();
+    ctx.arc(jitterX, jitterY, s.radius + 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = s.isHarvester ? '#260c0c' : '#111317';
+    ctx.strokeStyle = s.isHarvester ? '#ff4433' : '#8a94a6';
+    ctx.lineWidth = 2;
+
+    const spikes = s.isHarvester ? 10 : 7;
+    ctx.beginPath();
+    for (let i = 0; i < spikes * 2; i++) {
+      const ang = (i * Math.PI) / spikes + time * (s.isHarvester ? 4 : 1.5);
+      const r = i % 2 === 0 ? s.radius + 4 : s.radius * 0.62;
+      const px = Math.cos(ang) * r;
+      const py = Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = s.isHarvester ? '#ff2a1a' : '#ff9d2e';
+    ctx.beginPath();
+    ctx.arc(-5, -3, 2.6, 0, Math.PI * 2);
+    ctx.arc(5, -3, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+};
+
+// ============================================================================
+// PHASE 16-20: COMPLETE 15-LEVEL CAMPAIGN DEFINITIONS
+// ============================================================================
+function buildLevelData(index) {
+  const borderWalls = [
+    { x: 0, y: PLAY_TOP, w: CANVAS_W, h: 16 },
+    { x: 0, y: CANVAS_H - 16, w: CANVAS_W, h: 16 },
+    { x: 0, y: PLAY_TOP, w: 16, h: PLAY_H },
+    { x: CANVAS_W - 16, y: PLAY_TOP, w: 16, h: PLAY_H }
+  ];
+
+  const base = {
+    index,
+    title: '',
+    subtitle: '',
+    objectiveText: '',
+    briefing: '',
+    theme: 'industrial',
+    strobePeriod: 2.6,
+    strobeDuty: 0.45,
+    ambientDarkness: 0.84,
+    windX: 0,
+    windY: 0,
+    slippery: false,
+    freezing: false,
+    risingHazard: null,
+    playerStart: { x: 48, y: 310 },
+    checkpoint: null,
+    walls: [...borderWalls],
+    ladders: [],
+    crates: [],
+    plates: [],
+    breakers: [],
+    valves: [],
+    conveyors: [],
+    presses: [],
+    augers: [],
+    vents: [],
+    arcs: [],
+    gasZones: [],
+    chutes: [],
+    items: [],
+    stalkers: [],
+    rats: [],
+    exitDoor: { x: 904, y: 290, w: 40, h: 64, open: false },
+    unlockCondition: null,
+    onUpdate: null
+  };
+
+  switch (index) {
+    case 0: {
+      base.title = '01 // RECEIVING BAY';
+      base.subtitle = 'South Loading Dock';
+      base.objectiveText = 'Flip all 3 Main Power Breakers to unseal the Freight Gate.';
+      base.briefing = 'Power grid offline. Overhead dock strobes are cycling erratically. Restore the three auxiliary breakers to energize the exit gate.';
+      base.strobePeriod = 2.4;
+      base.strobeDuty = 0.55;
+      base.ambientDarkness = 0.78;
+      base.playerStart = { x: 52, y: 315 };
+      base.walls.push(
+        { x: 220, y: PLAY_TOP + 16, w: 24, h: 190 },
+        { x: 220, y: 370, w: 24, h: 254 },
+        { x: 480, y: 180, w: 24, h: 280 },
+        { x: 720, y: PLAY_TOP + 16, w: 24, h: 170 },
+        { x: 720, y: 390, w: 24, h: 234 }
+      );
+      base.breakers.push(
+        { id: 'b1', x: 165, y: 105, w: 24, h: 30, on: false },
+        { id: 'b2', x: 515, y: 305, w: 24, h: 30, on: false },
+        { id: 'b3', x: 665, y: 540, w: 24, h: 30, on: false }
+      );
+      base.checkpoint = { x: 430, y: 120, reached: false };
+      base.unlockCondition = (lvl) => lvl.breakers.every((b) => b.on);
+      break;
+    }
+
+    case 1: {
+      base.title = '02 // WEIGHBRIDGE HALL';
+      base.subtitle = 'Automated Scale Sector';
+      base.objectiveText = 'Push both steel grain crates onto the 2 floor weigh-plates.';
+      base.briefing = 'Counter-balance floor scales control the weighbridge bulkhead. Use the conveyor lanes carefully to position both crates.';
+      base.strobePeriod = 2.6;
+      base.strobeDuty = 0.48;
+      base.ambientDarkness = 0.82;
+      base.playerStart = { x: 52, y: 315 };
+      base.walls.push(
+        { x: 360, y: PLAY_TOP + 16, w: 24, h: 160 },
+        { x: 360, y: 420, w: 24, h: 204 }
+      );
+      base.conveyors.push(
+        { x: 150, y: 145, w: 180, h: 46, vx: 65, vy: 0 },
+        { x: 430, y: 465, w: 220, h: 46, vx: -65, vy: 0 }
+      );
+      base.crates.push(
+        { id: 'c1', x: 180, y: 240, w: 34, h: 34 },
+        { id: 'c2', x: 520, y: 340, w: 34, h: 34 }
+      );
+      base.plates.push(
+        { id: 'p1', x: 750, y: 170, w: 48, h: 48, active: false },
+        { id: 'p2', x: 750, y: 430, w: 48, h: 48, active: false }
+      );
+      base.checkpoint = { x: 410, y: 295, reached: false };
+      base.unlockCondition = (lvl) => lvl.plates.every((p) => p.active);
+      break;
+    }
+
+    case 2: {
+      base.title = '03 // PRIMARY GRAIN PIT';
+      base.subtitle = 'Bulk Wheat Hopper #1';
+      base.objectiveText = 'Close all 3 Grain Shutoff Valves before the pit suffocates you.';
+      base.briefing = 'A ruptured hopper is flooding the chamber with raw wheat. High grain slows movement and drains oxygen if it rises above your waist.';
+      base.theme = 'grain';
+      base.strobePeriod = 2.5;
+      base.strobeDuty = 0.45;
+      base.ambientDarkness = 0.84;
+      base.risingHazard = { type: 'grain', level: 0.12, rate: 0.022, active: true };
+      base.playerStart = { x: 52, y: 120 };
+      base.walls.push(
+        { x: 180, y: 210, w: 220, h: 20 },
+        { x: 520, y: 210, w: 220, h: 20 },
+        { x: 320, y: 390, w: 320, h: 20 }
+      );
+      base.valves.push(
+        { id: 'v1', x: 270, y: 155, w: 32, h: 32, activated: false, angle: 0 },
+        { id: 'v2', x: 615, y: 155, w: 32, h: 32, activated: false, angle: 0 },
+        { id: 'v3', x: 464, y: 335, w: 32, h: 32, activated: false, angle: 0 }
+      );
+      base.chutes.push(
+        { x: 286, y: PLAY_TOP + 16, active: true },
+        { x: 630, y: PLAY_TOP + 16, active: true }
+      );
+      base.checkpoint = { x: 464, y: 210, reached: false };
+      base.onUpdate = (lvl) => {
+        const openValves = lvl.valves.filter((v) => !v.activated).length;
+        lvl.chutes[0].active = !lvl.valves[0].activated;
+        lvl.chutes[1].active = !lvl.valves[1].activated;
+        lvl.risingHazard.rate = openValves === 0 ? -0.09 : 0.009 * openValves;
+      };
+      base.unlockCondition = (lvl) => lvl.valves.every((v) => v.activated);
+      break;
+    }
+
+    case 3: {
+      base.title = '04 // AUGER TUNNEL';
+      base.subtitle = 'Sub-Floor Screw Conveyors';
+      base.objectiveText = 'Retrieve the Brass Maintenance Key and unlock the East Bulkhead.';
+      base.briefing = 'Rotating Archimedes augers transport grain beneath the floor grates. Time your crossings between high-pressure steam bursts.';
+      base.strobePeriod = 2.3;
+      base.strobeDuty = 0.44;
+      base.ambientDarkness = 0.85;
+      base.playerStart = { x: 52, y: 315 };
+      base.walls.push(
+        { x: 250, y: PLAY_TOP + 16, w: 22, h: 200 },
+        { x: 250, y: 360, w: 22, h: 264 },
+        { x: 600, y: PLAY_TOP + 16, w: 22, h: 210 },
+        { x: 600, y: 360, w: 22, h: 264 }
+      );
+      base.augers.push(
+        { x: 110, y: 120, w: 120, h: 26, speed: 90 },
+        { x: 110, y: 500, w: 120, h: 26, speed: -90 },
+        { x: 340, y: 200, w: 26, h: 240, speed: 105 },
+        { x: 470, y: 120, w: 26, h: 220, speed: -105 },
+        { x: 470, y: 410, w: 26, h: 190, speed: 105 }
+      );
+      base.vents.push(
+        { x: 380, y: 120, w: 48, h: 48, period: 2.6, phase: 0 },
+        { x: 380, y: 480, w: 48, h: 48, period: 2.6, phase: 1.3 },
+        { x: 690, y: 295, w: 54, h: 54, period: 2.2, phase: 0.5 }
+      );
+      base.items.push(
+        { id: 'brass_key', type: 'key', label: 'Brass Key', x: 775, y: 135, collected: false }
+      );
+      base.checkpoint = { x: 540, y: 295, reached: false };
+      base.unlockCondition = (lvl, p) => p.inventory.includes('brass_key');
+      break;
+    }
+
+    case 4: {
+      base.title = '05 // THE SIFTING LOFT';
+      base.subtitle = 'Vibratory Screen Deck';
+      base.objectiveText = 'Collect 3 Replacement Fuses and install them in the Junction Box.';
+      base.briefing = 'Something mechanical stalks the sifting screens. It hunts by sound and freezes under direct strobe bursts. Walk quietly; pulse [SPACE] to stun.';
+      base.strobePeriod = 3.1;
+      base.strobeDuty = 0.35;
+      base.ambientDarkness = 0.90;
+      base.playerStart = { x: 52, y: 540 };
+      base.walls.push(
+        { x: 180, y: 180, w: 22, h: 300 },
+        { x: 380, y: PLAY_TOP + 16, w: 22, h: 310 },
+        { x: 580, y: 230, w: 22, h: 394 },
+        { x: 760, y: PLAY_TOP + 16, w: 22, h: 280 }
+      );
+      base.items.push(
+        { id: 'fuse1', type: 'fuse', label: '30A Fuse', x: 95, y: 120, collected: false },
+        { id: 'fuse2', type: 'fuse', label: '30A Fuse', x: 475, y: 545, collected: false },
+        { id: 'fuse3', type: 'fuse', label: '30A Fuse', x: 675, y: 120, collected: false }
+      );
+      base.breakers.push(
+        { id: 'junction', x: 835, y: 220, w: 28, h: 34, on: false, requiresFuses: 3 }
+      );
+      base.stalkers.push({
+        x: 500, y: 180, radius: 17, speed: 92, isHarvester: false,
+        stunTimer: 0, alertTimer: 0, targetX: 500, targetY: 180,
+        patrol: [{ x: 290, y: 140 }, { x: 670, y: 140 }, { x: 670, y: 490 }, { x: 290, y: 490 }],
+        patrolIdx: 0
+      });
+      base.checkpoint = { x: 480, y: 315, reached: false };
+      base.unlockCondition = (lvl) => lvl.breakers[0].on;
+      break;
+    }
+
+    case 5: {
+      base.title = '06 // HYDRAULIC BALING ROOM';
+      base.subtitle = 'Chaff Compactor Line';
+      base.objectiveText = 'Jam the Rogue Press with a steel crate and flip both override breakers.';
+      base.briefing = '20-ton hydraulic rams are cycling uncontrollably. Push a reinforced steel crate beneath the central press to lock its piston open.';
+      base.strobePeriod = 2.4;
+      base.strobeDuty = 0.45;
+      base.ambientDarkness = 0.85;
+      base.playerStart = { x: 52, y: 315 };
+      base.walls.push(
+        { x: 430, y: PLAY_TOP + 16, w: 36, h: 170 },
+        { x: 430, y: 430, w: 36, h: 194 }
+      );
+      base.presses.push(
+        { id: 'pr1', x: 200, y: PLAY_TOP + 16, w: 54, h: 240, period: 2.2, phase: 0, extension: 0, blocked: false },
+        { id: 'pr2', x: 200, y: 384, w: 54, h: 240, period: 2.2, phase: 1.1, extension: 0, blocked: false },
+        { id: 'pr_jam', x: 422, y: 202, w: 52, h: 228, period: 2.6, phase: 0.4, extension: 0, blocked: false, canBeJammed: true },
+        { id: 'pr3', x: 650, y: PLAY_TOP + 16, w: 54, h: 240, period: 1.9, phase: 0.7, extension: 0, blocked: false },
+        { id: 'pr4', x: 650, y: 384, w: 54, h: 240, period: 1.9, phase: 1.65, extension: 0, blocked: false }
+      );
+      base.crates.push(
+        { id: 'jam_crate', x: 315, y: 300, w: 38, h: 38 }
+      );
+      base.breakers.push(
+        { id: 'b1', x: 780, y: 120, w: 24, h: 30, on: false },
+        { id: 'b2', x: 780, y: 520, w: 24, h: 30, on: false }
+      );
+      base.checkpoint = { x: 520, y: 315, reached: false };
+      base.unlockCondition = (lvl) => lvl.presses[2].blocked && lvl.breakers.every((b) => b.on);
+      break;
+    }
+
+    case 6: {
+      base.title = '07 // FUMIGATION CHAMBER';
+      base.subtitle = 'Phosphine Gas Treatment Vault';
+      base.objectiveText = 'Activate all 3 Exhaust Fans to purge toxic gas & scatter rat swarms.';
+      base.briefing = 'Phosphine fumigant leaks from corroded canisters. Toxic clouds drain health rapidly, and starved rat swarms nest in the dark. Pulse strobe to scatter rats.';
+      base.theme = 'toxic';
+      base.strobePeriod = 2.7;
+      base.strobeDuty = 0.42;
+      base.ambientDarkness = 0.87;
+      base.playerStart = { x: 52, y: 120 };
+      base.walls.push(
+        { x: 240, y: PLAY_TOP + 16, w: 22, h: 260 },
+        { x: 480, y: 240, w: 22, h: 384 },
+        { x: 700, y: PLAY_TOP + 16, w: 22, h: 260 }
+      );
+      base.gasZones.push(
+        { id: 'g1', x: 80, y: 340, w: 340, h: 240, active: true },
+        { id: 'g2', x: 520, y: 90, w: 360, h: 240, active: true }
+      );
+      base.breakers.push(
+        { id: 'fan1', x: 165, y: 540, w: 24, h: 30, on: false },
+        { id: 'fan2', x: 600, y: 110, w: 24, h: 30, on: false },
+        { id: 'fan3', x: 820, y: 520, w: 24, h: 30, on: false }
+      );
+      base.rats.push(
+        { x: 350, y: 460, homeX: 350, homeY: 460, count: 14, scatterTimer: 0 },
+        { x: 630, y: 220, homeX: 630, homeY: 220, count: 14, scatterTimer: 0 }
+      );
+      base.checkpoint = { x: 480, y: 140, reached: false };
+      base.onUpdate = (lvl) => {
+        lvl.gasZones[0].active = !lvl.breakers[0].on;
+        lvl.gasZones[1].active = !lvl.breakers[1].on;
+      };
+      base.unlockCondition = (lvl) => lvl.breakers.every((b) => b.on);
+      break;
+    }
+
+    case 7: {
+      base.title = '08 // BUCKET ELEVATOR SHAFT';
+      base.subtitle = 'Main Headhouse Hoist';
+      base.objectiveText = 'Ascend the catwalk tiers, collect the Hoist Key, and unlock the Top Hatch.';
+      base.briefing = 'Multi-tier steel catwalks span the 120-foot elevator shaft. Climb industrial ladders, avoid severed high-voltage cables, and reach the upper exit.';
+      base.strobePeriod = 2.2;
+      base.strobeDuty = 0.45;
+      base.ambientDarkness = 0.86;
+      base.playerStart = { x: 64, y: 550 };
+      base.exitDoor = { x: 890, y: 95, w: 42, h: 58, open: false };
+      base.walls.push(
+        { x: 16, y: 470, w: 760, h: 18 },
+        { x: 184, y: 330, w: 760, h: 18 },
+        { x: 16, y: 190, w: 760, h: 18 }
+      );
+      base.ladders.push(
+        { x: 810, y: 455, w: 46, h: 155 },
+        { x: 100, y: 315, w: 46, h: 165 },
+        { x: 810, y: 175, w: 46, h: 165 }
+      );
+      base.arcs.push(
+        { x: 320, y: 488, w: 40, h: 136, period: 2.2, phase: 0 },
+        { x: 560, y: 488, w: 40, h: 136, period: 2.2, phase: 1.1 },
+        { x: 430, y: 348, w: 40, h: 122, period: 2.0, phase: 0.5 },
+        { x: 350, y: 208, w: 40, h: 122, period: 1.9, phase: 0.2 },
+        { x: 610, y: 208, w: 40, h: 122, period: 1.9, phase: 1.1 }
+      );
+      base.items.push(
+        { id: 'hoist_key', type: 'key', label: 'Hoist Key', x: 75, y: 115, collected: false }
+      );
+      base.checkpoint = { x: 480, y: 275, reached: false };
+      base.unlockCondition = (lvl, p) => p.inventory.includes('hoist_key');
+      break;
+    }
+
+    case 8: {
+      base.title = '09 // SUBSTATION RELAY';
+      base.subtitle = 'High-Voltage Transformer Vault';
+      base.objectiveText = 'Energize Relays A, B, and C in exact numerical order (1 → 2 → 3).';
+      base.briefing = 'Overhead strobes are completely dead. Rely on your headlamp and hand-cranked strobe flashes [SPACE]. Flipping relays out of order resets the circuit.';
+      base.theme = 'dark';
+      base.strobePeriod = 999;
+      base.strobeDuty = 0;
+      base.ambientDarkness = 0.96;
+      base.playerStart = { x: 52, y: 315 };
+      base.walls.push(
+        { x: 240, y: 140, w: 24, h: 360 },
+        { x: 480, y: PLAY_TOP + 16, w: 24, h: 220 },
+        { x: 480, y: 390, w: 24, h: 234 },
+        { x: 710, y: 150, w: 24, h: 340 }
+      );
+      base.breakers.push(
+        { id: 'seq1', label: '1', x: 625, y: 115, w: 26, h: 32, on: false, order: 1 },
+        { id: 'seq2', label: '2', x: 350, y: 540, w: 26, h: 32, on: false, order: 2 },
+        { id: 'seq3', label: '3', x: 820, y: 310, w: 26, h: 32, on: false, order: 3 }
+      );
+      base.arcs.push(
+        { x: 350, y: 260, w: 48, h: 110, period: 2.5, phase: 0 },
+        { x: 590, y: 420, w: 48, h: 110, period: 2.5, phase: 1.25 }
+      );
+      base.checkpoint = { x: 480, y: 315, reached: false };
+      base.unlockCondition = (lvl) => lvl.breakers.every((b) => b.on);
+      break;
+    }
+
+    case 9: {
+      base.title = '10 // CHAFF CYCLONE';
+      base.subtitle = 'Dust Collector Plenum';
+      base.objectiveText = 'Lock down all 3 Centrifugal Dampers against gale-force turbine gusts.';
+      base.briefing = 'Massive aspiration turbines pull air leftward across open catwalks. Sprint against gusts and engage all three damper valves.';
+      base.strobePeriod = 2.1;
+      base.strobeDuty = 0.42;
+      base.ambientDarkness = 0.85;
+      base.windX = -95;
+      base.playerStart = { x: 52, y: 315 };
+      base.walls.push(
+        { x: 260, y: 180, w: 26, h: 280 },
+        { x: 540, y: PLAY_TOP + 16, w: 26, h: 210 },
+        { x: 540, y: 410, w: 26, h: 214 },
+        { x: 780, y: 190, w: 26, h: 260 }
+      );
+      base.valves.push(
+        { id: 'd1', x: 390, y: 110, w: 32, h: 32, activated: false, angle: 0 },
+        { id: 'd2', x: 390, y: 530, w: 32, h: 32, activated: false, angle: 0 },
+        { id: 'd3', x: 845, y: 310, w: 32, h: 32, activated: false, angle: 0 }
+      );
+      base.augers.push(
+        { x: 620, y: 295, w: 120, h: 28, speed: 120 }
+      );
+      base.checkpoint = { x: 540, y: 315, reached: false };
+      base.onUpdate = (lvl) => {
+        const activeCount = lvl.valves.filter((v) => !v.activated).length;
+        lvl.windX = -32 * activeCount;
+      };
+      base.unlockCondition = (lvl) => lvl.valves.every((v) => v.activated);
+      break;
+    }
+
+    case 10: {
+      base.title = '11 // COLD STORAGE SILO';
+      base.subtitle = 'Cryogenic Seed Vault';
+      base.objectiveText = 'Restore the 2 Thermal Heaters and unlock the Ice-Sealed Door.';
+      base.briefing = 'Sub-zero brine pipes coat the steel catwalks in black ice. Inertia is high and hypothermia drains stamina—stay near active heaters and evade the Stalker.';
+      base.theme = 'cold';
+      base.strobePeriod = 2.8;
+      base.strobeDuty = 0.38;
+      base.ambientDarkness = 0.87;
+      base.slippery = true;
+      base.freezing = true;
+      base.playerStart = { x: 52, y: 315 };
+      base.walls.push(
+        { x: 300, y: PLAY_TOP + 16, w: 24, h: 210 },
+        { x: 300, y: 400, w: 24, h: 224 },
+        { x: 620, y: 170, w: 24, h: 300 }
+      );
+      base.breakers.push(
+        { id: 'heat1', x: 450, y: 110, w: 26, h: 32, on: false },
+        { id: 'heat2', x: 450, y: 540, w: 26, h: 32, on: false }
+      );
+      base.items.push(
+        { id: 'cryo_key', type: 'key', label: 'Vault Key', x: 780, y: 315, collected: false }
+      );
+      base.stalkers.push({
+        x: 750, y: 140, radius: 17, speed: 96, isHarvester: false,
+        stunTimer: 0, alertTimer: 0, targetX: 750, targetY: 140,
+        patrol: [{ x: 750, y: 130 }, { x: 750, y: 520 }, { x: 450, y: 315 }],
+        patrolIdx: 0
+      });
+      base.checkpoint = { x: 450, y: 315, reached: false };
+      base.onUpdate = (lvl) => {
+        if (lvl.breakers.every((b) => b.on)) {
+          lvl.freezing = false;
+        }
+      };
+      base.unlockCondition = (lvl, p) => lvl.breakers.every((b) => b.on) && p.inventory.includes('cryo_key');
+      break;
+    }
+
+    case 11: {
+      base.title = '12 // ROLLER MILLING FLOOR';
+      base.subtitle = 'Grinding Battery #4';
+      base.objectiveText = 'Route 2 Steel Crates onto the Mill Scales and collect the Foreman Keycard.';
+      base.briefing = 'High-speed roller mills and opposing conveyor belts guard the foreman office. Use crates to weigh down both counter-switches.';
+      base.strobePeriod = 2.0;
+      base.strobeDuty = 0.45;
+      base.ambientDarkness = 0.85;
+      base.playerStart = { x: 52, y: 315 };
+      base.walls.push(
+        { x: 460, y: 210, w: 28, h: 220 }
+      );
+      base.conveyors.push(
+        { x: 160, y: 120, w: 260, h: 44, vx: 80, vy: 0 },
+        { x: 160, y: 480, w: 260, h: 44, vx: 80, vy: 0 },
+        { x: 530, y: 295, w: 220, h: 44, vx: -85, vy: 0 }
+      );
+      base.augers.push(
+        { x: 300, y: 220, w: 28, h: 200, speed: 115 }
+      );
+      base.crates.push(
+        { id: 'mc1', x: 185, y: 195, w: 34, h: 34 },
+        { id: 'mc2', x: 185, y: 410, w: 34, h: 34 }
+      );
+      base.plates.push(
+        { id: 'mp1', x: 640, y: 120, w: 46, h: 46, active: false },
+        { id: 'mp2', x: 640, y: 480, w: 46, h: 46, active: false }
+      );
+      base.items.push(
+        { id: 'keycard', type: 'key', label: 'Keycard', x: 825, y: 315, collected: false }
+      );
+      base.checkpoint = { x: 474, y: 130, reached: false };
+      base.unlockCondition = (lvl, p) => lvl.plates.every((pl) => pl.active) && p.inventory.includes('keycard');
+      break;
+    }
+
+    case 12: {
+      base.title = '13 // SUB-BASEMENT SUMP';
+      base.subtitle = 'Drainage Cistern -40ft';
+      base.objectiveText = 'Energize all 3 Sump Pumps to drain the flooded pit while evading the Stalker.';
+      base.briefing = 'Black runoff water is rising in the foundation cistern, energized by downed junction arcs. Activate all three sump pump breakers immediately.';
+      base.theme = 'toxic';
+      base.strobePeriod = 2.5;
+      base.strobeDuty = 0.4;
+      base.ambientDarkness = 0.89;
+      base.risingHazard = { type: 'sludge', level: 0.15, rate: 0.018, active: true };
+      base.playerStart = { x: 52, y: 120 };
+      base.walls.push(
+        { x: 220, y: 190, w: 22, h: 310 },
+        { x: 470, y: PLAY_TOP + 16, w: 22, h: 320 },
+        { x: 710, y: 190, w: 22, h: 310 }
+      );
+      base.breakers.push(
+        { id: 'sp1', x: 120, y: 535, w: 24, h: 30, on: false },
+        { id: 'sp2', x: 580, y: 115, w: 24, h: 30, on: false },
+        { id: 'sp3', x: 825, y: 535, w: 24, h: 30, on: false }
+      );
+      base.arcs.push(
+        { x: 330, y: 310, w: 46, h: 90, period: 2.3, phase: 0 }
+      );
+      base.stalkers.push({
+        x: 600, y: 450, radius: 17, speed: 100, isHarvester: false,
+        stunTimer: 0, alertTimer: 0, targetX: 600, targetY: 450,
+        patrol: [{ x: 340, y: 130 }, { x: 820, y: 130 }, { x: 820, y: 500 }, { x: 340, y: 500 }],
+        patrolIdx: 0
+      });
+      base.checkpoint = { x: 480, y: 420, reached: false };
+      base.onUpdate = (lvl) => {
+        const remaining = lvl.breakers.filter((b) => !b.on).length;
+        lvl.risingHazard.rate = remaining === 0 ? -0.1 : 0.006 * remaining;
+      };
+      base.unlockCondition = (lvl) => lvl.breakers.every((b) => b.on);
+      break;
+    }
+
+    case 13: {
+      base.title = '14 // MASTER CONTROL SPIRE';
+      base.subtitle = 'Central Dispatch Security';
+      base.objectiveText = 'Engage Deadbolt 1 (Weigh-Plate), Deadbolt 2 (Steam Valve), and Deadbolt 3 (Fuse Box).';
+      base.briefing = 'Three independent security deadbolts seal the Crown Headhouse lift. Combine crates, valves, fuses, and strobe stealth to unlock the spire.';
+      base.strobePeriod = 2.3;
+      base.strobeDuty = 0.4;
+      base.ambientDarkness = 0.89;
+      base.playerStart = { x: 52, y: 315 };
+      base.walls.push(
+        { x: 250, y: PLAY_TOP + 16, w: 22, h: 200 },
+        { x: 250, y: 410, w: 22, h: 214 },
+        { x: 560, y: 170, w: 22, h: 300 }
+      );
+      base.crates.push(
+        { id: 'sc1', x: 140, y: 150, w: 34, h: 34 }
+      );
+      base.plates.push(
+        { id: 'sp_plate', x: 140, y: 490, w: 46, h: 46, active: false }
+      );
+      base.valves.push(
+        { id: 'sp_valve', x: 410, y: 115, w: 32, h: 32, activated: false, angle: 0 }
+      );
+      base.vents.push(
+        { x: 395, y: 165, w: 54, h: 54, period: 2.3, phase: 0 }
+      );
+      base.items.push(
+        { id: 'spire_fuse1', type: 'fuse', label: 'Spire Fuse', x: 410, y: 540, collected: false },
+        { id: 'spire_fuse2', type: 'fuse', label: 'Spire Fuse', x: 750, y: 120, collected: false }
+      );
+      base.breakers.push(
+        { id: 'sp_box', x: 785, y: 515, w: 26, h: 32, on: false, requiresFuses: 2 }
+      );
+      base.stalkers.push({
+        x: 680, y: 315, radius: 17, speed: 102, isHarvester: false,
+        stunTimer: 0, alertTimer: 0, targetX: 680, targetY: 315,
+        patrol: [{ x: 380, y: 315 }, { x: 760, y: 160 }, { x: 760, y: 490 }],
+        patrolIdx: 0
+      });
+      base.checkpoint = { x: 420, y: 315, reached: false };
+      base.unlockCondition = (lvl) =>
+        lvl.plates[0].active && lvl.valves[0].activated && lvl.breakers[0].on;
+      break;
+    }
+
+    case 14:
+    default: {
+      base.title = '15 // THE CROWN HEADHOUSE';
+      base.subtitle = 'Rooftop Extraction Hatch';
+      base.objectiveText = 'Trip the 3 Emergency Roof Clamps and escape before the Harvester catches you!';
+      base.briefing = 'STRUCTURAL COLLAPSE IMMINENT. The Harvester has awakened in the headhouse cupola. Trip all three roof clamps and reach the extraction hatch!';
+      base.theme = 'inferno';
+      base.strobePeriod = 1.45;
+      base.strobeDuty = 0.48;
+      base.ambientDarkness = 0.86;
+      base.playerStart = { x: 52, y: 315 };
+      base.walls.push(
+        { x: 230, y: 160, w: 24, h: 320 },
+        { x: 490, y: PLAY_TOP + 16, w: 24, h: 200 },
+        { x: 490, y: 420, w: 24, h: 204 },
+        { x: 730, y: 170, w: 24, h: 300 }
+      );
+      base.breakers.push(
+        { id: 'c1', x: 350, y: 110, w: 26, h: 32, on: false },
+        { id: 'c2', x: 350, y: 540, w: 26, h: 32, on: false },
+        { id: 'c3', x: 825, y: 120, w: 26, h: 32, on: false }
+      );
+      base.presses.push(
+        { id: 'fp1', x: 600, y: PLAY_TOP + 16, w: 48, h: 230, period: 1.8, phase: 0, extension: 0, blocked: false },
+        { id: 'fp2', x: 600, y: 394, w: 48, h: 230, period: 1.8, phase: 0.9, extension: 0, blocked: false }
+      );
+      base.stalkers.push({
+        x: 840, y: 510, radius: 21, speed: 112, isHarvester: true,
+        stunTimer: 0, alertTimer: 4, targetX: 52, targetY: 315,
+        patrol: [{ x: 840, y: 510 }, { x: 620, y: 315 }, { x: 350, y: 315 }],
+        patrolIdx: 0
+      });
+      base.checkpoint = { x: 502, y: 315, reached: false };
+      base.unlockCondition = (lvl) => lvl.breakers.every((b) => b.on);
+      break;
+    }
+  }
+
+  return base;
+}
+
+const TOTAL_LEVELS = 15;
+
+// ============================================================================
+// PHASE 21: SAVE / LOAD PERSISTENCE SYSTEM
+// ============================================================================
+const SaveSystem = {
+  data: {
+    unlockedLevel: 0,
+    completedLevels: [],
+    bestTimes: {},
+    totalDeaths: 0
+  },
+
+  load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        this.data = Object.assign(this.data, parsed);
+      }
+    } catch (e) {}
+  },
+
+  save() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(this.data));
+    } catch (e) {}
+  },
+
+  recordLevelWin(levelIndex, timeSeconds) {
+    if (levelIndex + 1 > this.data.unlockedLevel && levelIndex + 1 < TOTAL_LEVELS) {
+      this.data.unlockedLevel = levelIndex + 1;
+    }
+    if (!this.data.completedLevels.includes(levelIndex)) {
+      this.data.completedLevels.push(levelIndex);
+    }
+    const prev = this.data.bestTimes[levelIndex];
+    if (!prev || timeSeconds < prev) {
+      this.data.bestTimes[levelIndex] = Number(timeSeconds.toFixed(1));
+    }
+    this.save();
+  },
+
+  recordDeath() {
+    this.data.totalDeaths += 1;
+    this.save();
+  }
+};
+
+SaveSystem.load();
+
+// ============================================================================
+// MAIN GAME CONTROLLER (PHASES 1 - 25 INTEGRATED)
+// ============================================================================
+class GranaryGame {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.overlay = document.getElementById('ui-overlay');
+    this.quickHudBar = document.getElementById('quick-hud-bar');
+    this.controlsHintBar = document.getElementById('controls-hint-bar');
+    input.attachCanvas(canvas);
+
+    this.state = 'TITLE';
+    this.currentLevelIdx = 0;
+    this.level = null;
+    this.globalTime = 0;
+    this.levelTime = 0;
+    this.campaignTime = 0;
+    this.messageBanner = { text: '', timer: 0, color: '#e6a132' };
+    this.screenShake = 0;
+    this.particles = [];
+    this.soundRipples = [];
+    this.deathReason = '';
+    this.usedCheckpoint = false;
+
+    this.lightCanvas = document.createElement('canvas');
+    this.lightCanvas.width = CANVAS_W;
+    this.lightCanvas.height = CANVAS_H;
+    this.lightCtx = this.lightCanvas.getContext('2d');
+
+    this.bindQuickHudButtons();
+    this.setupResponsiveResize();
+    this.setState('TITLE');
+  }
+
+  bindQuickHudButtons() {
+    const audioBtn = document.getElementById('btn-hud-audio');
+    const restartBtn = document.getElementById('btn-hud-restart');
+    const pauseBtn = document.getElementById('btn-hud-pause');
+
+    audioBtn.addEventListener('click', () => {
+      sfx.unlock();
+      const muted = sfx.toggleMute();
+      audioBtn.textContent = muted ? 'AUDIO: OFF' : 'AUDIO: ON';
+      this.canvas.focus();
+    });
+
+    restartBtn.addEventListener('click', () => {
+      sfx.unlock();
+      if (this.level) this.startLevel(this.currentLevelIdx, false);
+      this.canvas.focus();
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      sfx.unlock();
+      if (this.state === 'PLAYING') this.setState('PAUSED');
+      else if (this.state === 'PAUSED') this.setState('PLAYING');
+    });
+  }
+
+  setupResponsiveResize() {
+    const wrap = document.getElementById('canvas-wrap');
+    const resize = () => {
+      const aspect = CANVAS_W / CANVAS_H;
+      let w = window.innerWidth - 16;
+      let h = window.innerHeight - 16;
+      if (w / h > aspect) {
+        w = h * aspect;
+      } else {
+        h = w / aspect;
+      }
+      wrap.style.width = `${Math.floor(w)}px`;
+      wrap.style.height = `${Math.floor(h)}px`;
+    };
+    window.addEventListener('resize', resize);
+    resize();
+  }
+
+  setState(newState) {
+    this.state = newState;
+    const inGameplay = ['PLAYING', 'PAUSED', 'BRIEFING', 'DEAD', 'LEVEL_CLEAR'].includes(newState);
+    this.quickHudBar.style.display = inGameplay ? 'flex' : 'none';
+    this.controlsHintBar.style.display = newState === 'PLAYING' ? 'block' : 'none';
+    this.rebuildDOMOverlay();
+    if (newState === 'PLAYING') {
+      this.canvas.focus();
+    }
+  }
+
+  rebuildDOMOverlay() {
+    const ov = this.overlay;
+    ov.innerHTML = '';
+
+    if (this.state === 'PLAYING') {
+      return;
+    }
+
+    const makeBtn = (label, primary, onClick) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = primary ? 'ui-btn primary' : 'ui-btn';
+      btn.textContent = label;
+      btn.addEventListener('click', () => {
+        sfx.unlock();
+        onClick();
+      });
+      return btn;
+    };
+
+    if (this.state === 'TITLE') {
+      const panel = document.createElement('div');
+      panel.className = 'menu-panel title-mode';
+      panel.innerHTML = `
+        <div class="tag-line">MUNICIPAL GRAIN ELEVATOR #09 // INSPECTION PROTOCOL</div>
+        <div class="game-title">GRANARY STROBOSCOPE</div>
+        <div class="sub-title">15-LEVEL INDUSTRIAL HORROR SURVIVAL SIMULATION</div>
+      `;
+      const stack = document.createElement('div');
+      stack.className = 'btn-stack';
+      stack.appendChild(makeBtn('NEW SHIFT / PLAY CAMPAIGN [ENTER]', true, () => {
+        this.startLevel(SaveSystem.data.unlockedLevel || 0, false);
+      }));
+      stack.appendChild(makeBtn('SECTOR SELECT (15 LEVELS)', false, () => {
+        this.setState('LEVEL_SELECT');
+      }));
+      stack.appendChild(makeBtn('FIELD MANUAL & CONTROLS', false, () => {
+        this.setState('HOW_TO_PLAY');
+      }));
+      stack.appendChild(makeBtn(sfx.muted ? 'AUDIO: MUTED [M]' : 'AUDIO: ENABLED [M]', false, () => {
+        const m = sfx.toggleMute();
+        document.getElementById('btn-hud-audio').textContent = m ? 'AUDIO: OFF' : 'AUDIO: ON';
+        this.rebuildDOMOverlay();
+      }));
+      panel.appendChild(stack);
+
+      const foot = document.createElement('div');
+      foot.style.cssText = 'margin-top:16px;font-size:11px;color:#888b92;';
+      foot.textContent = `PROGRESS: ${SaveSystem.data.completedLevels.length}/15 SECTORS CLEARED  |  INCIDENTS: ${SaveSystem.data.totalDeaths}`;
+      panel.appendChild(foot);
+      ov.appendChild(panel);
+    } else if (this.state === 'LEVEL_SELECT') {
+      const panel = document.createElement('div');
+      panel.className = 'menu-panel';
+      panel.innerHTML = `<div class="tag-line">FACILITY DIRECTORY</div><div class="game-title" style="font-size:24px;">SELECT GRANARY SECTOR (1 - 15)</div>`;
+      const grid = document.createElement('div');
+      grid.className = 'sector-grid';
+
+      for (let i = 0; i < TOTAL_LEVELS; i++) {
+        const unlocked = i <= SaveSystem.data.unlockedLevel;
+        const cleared = SaveSystem.data.completedLevels.includes(i);
+        const meta = buildLevelData(i);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'sector-card' + (cleared ? ' cleared' : '') + (!unlocked ? ' locked' : '');
+        const shortName = meta.title.replace(/^\d+\s*\/\/\s*/, '');
+        const best = SaveSystem.data.bestTimes[i];
+        card.innerHTML = `
+          <div style="font-weight:bold;color:${unlocked ? '#e6a132' : '#555b66'};font-size:12px;">SECTOR ${String(i + 1).padStart(2, '0')}</div>
+          <div style="font-size:11px;margin:4px 0;">${shortName}</div>
+          <div style="font-size:10px;color:${cleared ? '#49c96b' : '#8b929e'};">${!unlocked ? 'LOCKED' : cleared ? `CLEARED (${best}s)` : 'READY'}</div>
+        `;
+        if (unlocked) {
+          card.addEventListener('click', () => {
+            sfx.unlock();
+            this.startLevel(i, false);
+          });
+        }
+        grid.appendChild(card);
+      }
+      panel.appendChild(grid);
+      panel.appendChild(makeBtn('BACK TO TITLE', false, () => this.setState('TITLE')));
+      ov.appendChild(panel);
+    } else if (this.state === 'HOW_TO_PLAY') {
+      const panel = document.createElement('div');
+      panel.className = 'menu-panel';
+      panel.innerHTML = `
+        <div class="tag-line">STANDARD OPERATING PROCEDURE</div>
+        <div class="game-title" style="font-size:24px;">INSPECTOR FIELD MANUAL</div>
+        <div class="manual-list">
+          <div class="manual-row"><span class="manual-key">[W A S D] / [ARROWS]</span><span>Move Inspector & push reinforced steel crates</span></div>
+          <div class="manual-row"><span class="manual-key">[SHIFT]</span><span>Sprint (drains stamina & emits loud footstep ripples)</span></div>
+          <div class="manual-row"><span class="manual-key">[E]</span><span>Interact with breakers, valves, keys, fuses & doors</span></div>
+          <div class="manual-row"><span class="manual-key">[SPACE] / [CLICK]</span><span>Trigger Strobe Flash (blinds Stalkers & scatters rats)</span></div>
+          <div class="manual-row"><span class="manual-key">[F]</span><span>Toggle Hard-Hat Headlamp (conserves battery)</span></div>
+          <div class="manual-row"><span class="manual-key">[R] / [P] / [M]</span><span>Restart Sector  |  Pause Menu  |  Mute Audio</span></div>
+        </div>
+      `;
+      panel.appendChild(makeBtn('RETURN TO TITLE', true, () => this.setState('TITLE')));
+      ov.appendChild(panel);
+    } else if (this.state === 'BRIEFING') {
+      const panel = document.createElement('div');
+      panel.className = 'menu-panel';
+      panel.style.maxWidth = '600px';
+      panel.innerHTML = `
+        <div class="tag-line">${this.level.subtitle.toUpperCase()}</div>
+        <div class="game-title" style="font-size:24px;color:#e6a132;">${this.level.title}</div>
+        <p style="font-size:14px;line-height:1.5;margin:14px 0;color:#e0dcd0;">${this.level.briefing}</p>
+        <div style="font-size:13px;font-weight:bold;color:#4be37a;margin-bottom:18px;">OBJECTIVE: ${this.level.objectiveText}</div>
+      `;
+      panel.appendChild(makeBtn('BEGIN SECTOR [SPACE / ENTER]', true, () => this.setState('PLAYING')));
+      ov.appendChild(panel);
+    } else if (this.state === 'PAUSED') {
+      const panel = document.createElement('div');
+      panel.className = 'menu-panel';
+      panel.innerHTML = `<div class="game-title" style="font-size:26px;color:#e6a132;margin-bottom:16px;">SIMULATION PAUSED</div>`;
+      const stack = document.createElement('div');
+      stack.className = 'btn-stack';
+      stack.appendChild(makeBtn('RESUME [P]', true, () => this.setState('PLAYING')));
+      stack.appendChild(makeBtn('RESTART SECTOR [R]', false, () => this.startLevel(this.currentLevelIdx, false)));
+      stack.appendChild(makeBtn('SECTOR SELECT', false, () => this.setState('LEVEL_SELECT')));
+      stack.appendChild(makeBtn('EXIT TO TITLE', false, () => this.setState('TITLE')));
+      panel.appendChild(stack);
+      ov.appendChild(panel);
+    } else if (this.state === 'DEAD') {
+      const panel = document.createElement('div');
+      panel.className = 'menu-panel';
+      panel.style.borderColor = '#ff4133';
+      panel.innerHTML = `
+        <div class="game-title" style="font-size:30px;color:#ff4133;">INSPECTOR TERMINATED</div>
+        <div class="sub-title" style="color:#f0dcd8;">${this.deathReason}</div>
+      `;
+      const stack = document.createElement('div');
+      stack.className = 'btn-stack';
+      const hasCp = this.level && this.level.checkpoint && this.level.checkpoint.reached;
+      if (hasCp) {
+        stack.appendChild(makeBtn('RESPAWN AT CHECKPOINT [R]', true, () => this.startLevel(this.currentLevelIdx, true)));
+        stack.appendChild(makeBtn('RESTART FULL SECTOR', false, () => this.startLevel(this.currentLevelIdx, false)));
+      } else {
+        stack.appendChild(makeBtn('RETRY SECTOR [R]', true, () => this.startLevel(this.currentLevelIdx, false)));
+      }
+      stack.appendChild(makeBtn('SECTOR SELECT', false, () => this.setState('LEVEL_SELECT')));
+      panel.appendChild(stack);
+      ov.appendChild(panel);
+    } else if (this.state === 'LEVEL_CLEAR') {
+      const panel = document.createElement('div');
+      panel.className = 'menu-panel';
+      panel.style.borderColor = '#4be37a';
+      panel.innerHTML = `
+        <div class="game-title" style="font-size:30px;color:#4be37a;">SECTOR CLEARED</div>
+        <div class="sub-title" style="color:#e0dcd0;">${this.level.title} — TIME: ${this.levelTime.toFixed(1)}s</div>
+      `;
+      const stack = document.createElement('div');
+      stack.className = 'btn-stack';
+      stack.appendChild(makeBtn('NEXT SECTOR [SPACE / ENTER]', true, () => this.startLevel(this.currentLevelIdx + 1, false)));
+      stack.appendChild(makeBtn('SECTOR SELECT', false, () => this.setState('LEVEL_SELECT')));
+      panel.appendChild(stack);
+      ov.appendChild(panel);
+    } else if (this.state === 'ENDING') {
+      const panel = document.createElement('div');
+      panel.className = 'menu-panel';
+      panel.style.maxWidth = '640px';
+      panel.innerHTML = `
+        <div class="tag-line">ROOFTOP EXTRACTION COMPLETE // ALL 15 SECTORS SURVIVED</div>
+        <div class="game-title" style="font-size:32px;color:#f5be58;">GRANARY STROBOSCOPE</div>
+        <p style="font-size:14px;line-height:1.6;margin:14px 0;color:#e6e2d6;">
+          You sealed the Crown Headhouse and escaped Elevator #09 at dawn. The Harvester remains locked beneath twelve feet of reinforced steel.
+        </p>
+        <div style="font-size:13px;font-weight:bold;color:#4be37a;margin-bottom:18px;">
+          SECTORS CLEARED: 15/15  |  RECORDED INCIDENTS: ${SaveSystem.data.totalDeaths}
+        </div>
+      `;
+      panel.appendChild(makeBtn('RETURN TO TITLE SCREEN', true, () => this.setState('TITLE')));
+      ov.appendChild(panel);
+    }
+  }
+
+  showBanner(text, color = '#e6a132', duration = 2.6) {
+    this.messageBanner = { text, color, timer: duration };
+  }
+
+  startLevel(idx, fromCheckpoint = false) {
+    this.currentLevelIdx = clamp(idx, 0, TOTAL_LEVELS - 1);
+    const freshLevel = buildLevelData(this.currentLevelIdx);
+
+    if (fromCheckpoint && this.level && this.level.checkpoint && this.level.checkpoint.reached) {
+      this.level = freshLevel;
+      this.level.checkpoint.reached = true;
+      this.usedCheckpoint = true;
+    } else {
+      this.level = freshLevel;
+      this.usedCheckpoint = false;
+      this.levelTime = 0;
+    }
+
+    const spawn = this.usedCheckpoint && this.level.checkpoint
+      ? { x: this.level.checkpoint.x - 11, y: this.level.checkpoint.y - 11 }
+      : { ...this.level.playerStart };
+
+    this.player = {
+      x: spawn.x,
+      y: spawn.y,
+      w: 22,
+      h: 22,
+      vx: 0,
+      vy: 0,
+      facingAngle: 0,
+      health: 100,
+      stamina: 100,
+      battery: 100,
+      terror: 0,
+      headlampOn: true,
+      strobePulseTimer: 0,
+      strobeCooldown: 0,
+      moving: false,
+      sprinting: false,
+      pushing: false,
+      stepTimer: 0,
+      inventory: []
+    };
+
+    this.particles = [];
+    this.soundRipples = [];
+    this.screenShake = 0;
+    this.setState(fromCheckpoint ? 'PLAYING' : 'BRIEFING');
+  }
+
+  triggerStrobePulse() {
+    const p = this.player;
+    if (p.strobeCooldown > 0 || p.battery < 12) {
+      this.showBanner('STROBE CAPACITOR RECHARGING...', '#d94b38', 1.2);
+      return;
+    }
+    p.battery = Math.max(0, p.battery - 18);
+    p.strobePulseTimer = 0.28;
+    p.strobeCooldown = 0.85;
+    this.screenShake = 4;
+    sfx.sfxStrobe();
+
+    this.emitNoise(p.x + p.w / 2, p.y + p.h / 2, 165, 'rgba(235,245,255,0.45)');
+
+    const px = p.x + p.w / 2;
+    const py = p.y + p.h / 2;
+    for (const s of this.level.stalkers) {
+      if (dist(px, py, s.x, s.y) < 230) {
+        s.stunTimer = s.isHarvester ? 1.8 : 3.4;
+        this.showBanner(s.isHarvester ? 'HARVESTER MOMENTARILY BLINDED!' : 'STALKER FROZEN BY STROBE FLASH!', '#eef6ff', 1.8);
+      }
+    }
+    for (const r of this.level.rats) {
+      if (dist(px, py, r.x, r.y) < 220) {
+        r.scatterTimer = 4.5;
+      }
+    }
+  }
+
+  emitNoise(x, y, radius, color = 'rgba(230, 161, 50, 0.35)') {
+    this.soundRipples.push({ x, y, r: 8, maxR: radius, alpha: 0.75, color });
+    for (const s of this.level.stalkers) {
+      if (s.stunTimer <= 0 && dist(x, y, s.x, s.y) <= radius) {
+        s.alertTimer = 4.0;
+        s.targetX = x;
+        s.targetY = y;
+      }
+    }
+  }
+
+  handleInteraction() {
+    const p = this.player;
+    const px = p.x + p.w / 2;
+    const py = p.y + p.h / 2;
+    const reach = 42;
+
+    for (const b of this.level.breakers) {
+      const bx = b.x + b.w / 2;
+      const by = b.y + b.h / 2;
+      if (dist(px, py, bx, by) <= reach) {
+        if (b.requiresFuses && !b.on) {
+          const fuseCount = p.inventory.filter((i) => i.includes('fuse')).length;
+          if (fuseCount < b.requiresFuses) {
+            this.showBanner(`REQUIRES ${b.requiresFuses} FUSES (HAVE ${fuseCount})`, '#d94b38', 2.0);
+            sfx.sfxInteract();
+            return;
+          }
+        }
+        if (b.order && !b.on) {
+          const activeCount = this.level.breakers.filter((x) => x.on).length;
+          if (b.order !== activeCount + 1) {
+            this.level.breakers.forEach((x) => (x.on = false));
+            sfx.sfxZap();
+            this.showBanner('WRONG RELAY SEQUENCE! CIRCUIT TRIPPED.', '#d94b38', 2.2);
+            this.emitNoise(bx, by, 180);
+            return;
+          }
+        }
+        b.on = !b.on;
+        sfx.sfxBreaker();
+        this.emitNoise(bx, by, 135);
+        this.showBanner(b.on ? 'CIRCUIT ENERGIZED' : 'CIRCUIT OPENED', '#58b868', 1.4);
+        return;
+      }
+    }
+
+    for (const v of this.level.valves) {
+      const vx = v.x + v.w / 2;
+      const vy = v.y + v.h / 2;
+      if (dist(px, py, vx, vy) <= reach) {
+        v.activated = !v.activated;
+        v.angle += Math.PI * 0.75;
+        sfx.sfxValve();
+        this.emitNoise(vx, vy, 125);
+        this.showBanner(v.activated ? 'VALVE SEALED' : 'VALVE OPENED', '#58b868', 1.4);
+        return;
+      }
+    }
+
+    for (const it of this.level.items) {
+      if (!it.collected && dist(px, py, it.x, it.y) <= reach) {
+        it.collected = true;
+        p.inventory.push(it.id);
+        sfx.sfxPickup();
+        this.showBanner(`ACQUIRED: ${it.label.toUpperCase()}`, '#e6a132', 2.0);
+        return;
+      }
+    }
+
+    const door = this.level.exitDoor;
+    if (dist(px, py, door.x + door.w / 2, door.y + door.h / 2) <= reach + 12) {
+      if (door.open) {
+        this.completeCurrentLevel();
+      } else {
+        sfx.sfxInteract();
+        this.showBanner('BULKHEAD SEALED — COMPLETE LEVEL OBJECTIVE', '#d94b38', 2.0);
+      }
+    }
+  }
+
+  completeCurrentLevel() {
+    sfx.sfxLevelWin();
+    SaveSystem.recordLevelWin(this.currentLevelIdx, this.levelTime);
+    this.campaignTime += this.levelTime;
+    if (this.currentLevelIdx >= TOTAL_LEVELS - 1) {
+      this.setState('ENDING');
+    } else {
+      this.setState('LEVEL_CLEAR');
+    }
+  }
+
+  killPlayer(reason) {
+    if (this.state !== 'PLAYING') return;
+    this.deathReason = reason;
+    this.screenShake = 10;
+    sfx.sfxDeath();
+    SaveSystem.recordDeath();
+    this.setState('DEAD');
+  }
+
+  moveWithCollision(entity, dx, dy, isCrate = false) {
+    const solids = [...this.level.walls];
+    if (!this.level.exitDoor.open) {
+      solids.push(this.level.exitDoor);
+    }
+    for (const other of this.level.crates) {
+      if (other !== entity) solids.push(other);
+    }
+
+    entity.x += dx;
+    for (const s of solids) {
+      if (aabbOverlap(entity, s)) {
+        if (dx > 0) entity.x = s.x - entity.w;
+        else if (dx < 0) entity.x = s.x + s.w;
+
+        if (!isCrate && Math.abs(dy) < 0.01) {
+          const overlapTop = entity.y + entity.h - s.y;
+          const overlapBot = s.y + s.h - entity.y;
+          if (overlapTop > 0 && overlapTop < 9) entity.y -= 1.8;
+          else if (overlapBot > 0 && overlapBot < 9) entity.y += 1.8;
+        }
+      }
+    }
+
+    entity.y += dy;
+    for (const s of solids) {
+      if (aabbOverlap(entity, s)) {
+        if (dy > 0) entity.y = s.y - entity.h;
+        else if (dy < 0) entity.y = s.y + s.h;
+
+        if (!isCrate && Math.abs(dx) < 0.01) {
+          const overlapLeft = entity.x + entity.w - s.x;
+          const overlapRight = s.x + s.w - entity.x;
+          if (overlapLeft > 0 && overlapLeft < 9) entity.x -= 1.8;
+          else if (overlapRight > 0 && overlapRight < 9) entity.x += 1.8;
+        }
+      }
+    }
+  }
+
+  update(dt) {
+    this.globalTime += dt;
+    if (this.messageBanner.timer > 0) {
+      this.messageBanner.timer = Math.max(0, this.messageBanner.timer - dt);
+    }
+    if (this.screenShake > 0) {
+      this.screenShake = Math.max(0, this.screenShake - dt * 28);
+    }
+
+    if (input.wasPressed('KeyM')) {
+      const m = sfx.toggleMute();
+      document.getElementById('btn-hud-audio').textContent = m ? 'AUDIO: OFF' : 'AUDIO: ON';
+      this.showBanner(m ? 'AUDIO MUTED' : 'AUDIO ENABLED', '#888b92', 1.2);
+      if (this.state === 'TITLE') this.rebuildDOMOverlay();
+    }
+
+    if (this.state === 'TITLE') {
+      if (input.wasPressed('Enter') || input.wasPressed('Space')) {
+        this.startLevel(SaveSystem.data.unlockedLevel || 0, false);
+      }
+    } else if (this.state === 'PLAYING') {
+      if (input.wasPressed('KeyP') || input.wasPressed('Escape')) {
+        this.setState('PAUSED');
+        return;
+      }
+      if (input.wasPressed('KeyR')) {
+        this.startLevel(this.currentLevelIdx, false);
+        return;
+      }
+      this.updateGameplay(dt);
+    } else if (this.state === 'PAUSED') {
+      if (input.wasPressed('KeyP') || input.wasPressed('Escape')) {
+        this.setState('PLAYING');
+      }
+    } else if (this.state === 'BRIEFING') {
+      if (input.wasPressed('Space') || input.wasPressed('Enter') || input.wasPressed('KeyE')) {
+        this.setState('PLAYING');
+      }
+    } else if (this.state === 'DEAD') {
+      if (input.wasPressed('KeyR') || input.wasPressed('Space') || input.wasPressed('Enter')) {
+        const canUseCp = this.level && this.level.checkpoint && this.level.checkpoint.reached;
+        this.startLevel(this.currentLevelIdx, canUseCp);
+      }
+    } else if (this.state === 'LEVEL_CLEAR') {
+      if (input.wasPressed('Space') || input.wasPressed('Enter')) {
+        this.startLevel(this.currentLevelIdx + 1, false);
+      }
+    }
+  }
+
+  updateGameplay(dt) {
+    const lvl = this.level;
+    const p = this.player;
+    this.levelTime += dt;
+
+    let ix = 0;
+    let iy = 0;
+    if (input.isDown('KeyA') || input.isDown('ArrowLeft')) ix -= 1;
+    if (input.isDown('KeyD') || input.isDown('ArrowRight')) ix += 1;
+    if (input.isDown('KeyW') || input.isDown('ArrowUp')) iy -= 1;
+    if (input.isDown('KeyS') || input.isDown('ArrowDown')) iy += 1;
+
+    if (ix !== 0 && iy !== 0) {
+      const inv = 1 / Math.SQRT2;
+      ix *= inv;
+      iy *= inv;
+    }
+
+    const px = p.x + p.w / 2;
+    const py = p.y + p.h / 2;
+    if (ix !== 0 || iy !== 0) {
+      p.facingAngle = Math.atan2(iy, ix);
+    } else {
+      p.facingAngle = Math.atan2(input.mouse.y - py, input.mouse.x - px);
+    }
+
+    // Strobe Pulse on Space OR Canvas Click
+    if (input.wasPressed('Space') || input.mouse.clicked) {
+      this.triggerStrobePulse();
+    }
+    if (input.wasPressed('KeyF')) {
+      p.headlampOn = !p.headlampOn;
+      sfx.sfxInteract();
+    }
+    if (input.wasPressed('KeyE')) {
+      this.handleInteraction();
+    }
+
+    p.strobePulseTimer = Math.max(0, p.strobePulseTimer - dt);
+    p.strobeCooldown = Math.max(0, p.strobeCooldown - dt);
+
+    if (p.headlampOn) {
+      p.battery = Math.max(8, p.battery - dt * 0.45);
+    } else {
+      p.battery = Math.min(100, p.battery + dt * 6.5);
+    }
+    p.battery = Math.min(100, p.battery + dt * 1.4);
+
+    const wantsSprint = (input.isDown('ShiftLeft') || input.isDown('ShiftRight')) && (ix !== 0 || iy !== 0);
+    p.sprinting = wantsSprint && p.stamina > 4;
+    if (p.sprinting) {
+      p.stamina = Math.max(0, p.stamina - dt * 28);
+    } else {
+      const regenRate = lvl.freezing ? 8 : 18;
+      p.stamina = Math.min(100, p.stamina + dt * regenRate);
+    }
+
+    let baseSpeed = p.sprinting ? 195 : 122;
+    if (lvl.risingHazard && lvl.risingHazard.type === 'grain' && lvl.risingHazard.level > 0.35) {
+      baseSpeed *= 0.72;
+    }
+
+    let extVx = lvl.windX;
+    let extVy = lvl.windY;
+    for (const cv of lvl.conveyors) {
+      if (aabbOverlap(p, cv)) {
+        extVx += cv.vx;
+        extVy += cv.vy;
+      }
+    }
+
+    const targetVx = ix * baseSpeed + extVx;
+    const targetVy = iy * baseSpeed + extVy;
+    const accel = lvl.slippery ? 4.2 : 18.0;
+    p.vx = lerp(p.vx, targetVx, clamp(accel * dt, 0, 1));
+    p.vy = lerp(p.vy, targetVy, clamp(accel * dt, 0, 1));
+
+    p.moving = Math.hypot(ix, iy) > 0.1;
+    p.pushing = false;
+
+    const nextBox = { x: p.x + p.vx * dt, y: p.y + p.vy * dt, w: p.w, h: p.h };
+    for (const c of lvl.crates) {
+      if (aabbOverlap(nextBox, c) && p.moving) {
+        p.pushing = true;
+        p.vx *= 0.62;
+        p.vy *= 0.62;
+        this.moveWithCollision(c, p.vx * dt, p.vy * dt, true);
+        if (Math.random() < 0.12) {
+          this.emitNoise(c.x + c.w / 2, c.y + c.h / 2, 130);
+        }
+      }
+    }
+
+    this.moveWithCollision(p, p.vx * dt, p.vy * dt, false);
+
+    if (p.moving) {
+      p.stepTimer -= dt * (p.sprinting ? 1.65 : 1.0);
+      if (p.stepTimer <= 0) {
+        p.stepTimer = 0.38;
+        sfx.sfxStep(p.sprinting);
+        this.emitNoise(p.x + p.w / 2, p.y + p.h / 2, p.sprinting ? 175 : 68);
+      }
+    }
+
+    for (const it of lvl.items) {
+      if (!it.collected && dist(p.x + p.w / 2, p.y + p.h / 2, it.x, it.y) < 24) {
+        it.collected = true;
+        p.inventory.push(it.id);
+        sfx.sfxPickup();
+        this.showBanner(`ACQUIRED: ${it.label.toUpperCase()}`, '#e6a132', 2.0);
+      }
+    }
+
+    if (lvl.checkpoint && !lvl.checkpoint.reached) {
+      if (dist(p.x + p.w / 2, p.y + p.h / 2, lvl.checkpoint.x, lvl.checkpoint.y) < 34) {
+        lvl.checkpoint.reached = true;
+        sfx.sfxPickup();
+        this.showBanner('CHECKPOINT BEACON SYNCHRONIZED', '#4be3ff', 2.2);
+      }
+    }
+
+    for (const c of lvl.crates) {
+      let cvx = 0;
+      let cvy = 0;
+      for (const cv of lvl.conveyors) {
+        if (aabbOverlap(c, cv)) {
+          cvx += cv.vx;
+          cvy += cv.vy;
+        }
+      }
+      if (cvx !== 0 || cvy !== 0) {
+        this.moveWithCollision(c, cvx * dt, cvy * dt, true);
+      }
+    }
+
+    for (const pl of lvl.plates) {
+      const wasActive = pl.active;
+      pl.active = lvl.crates.some((c) => aabbOverlap(c, pl)) || aabbOverlap(p, pl);
+      if (pl.active && !wasActive) {
+        sfx.sfxBreaker();
+      }
+    }
+
+    for (const pr of lvl.presses) {
+      const cycle = ((this.globalTime + pr.phase) % pr.period) / pr.period;
+      let targetExt = cycle < 0.25 ? Math.sin((cycle / 0.25) * Math.PI * 0.5) : Math.max(0, 1 - (cycle - 0.25) / 0.75);
+
+      pr.blocked = false;
+      if (pr.canBeJammed) {
+        for (const c of lvl.crates) {
+          if (aabbOverlap(c, pr)) {
+            pr.blocked = true;
+            targetExt = 0.25;
+            break;
+          }
+        }
+      }
+
+      if (!pr.blocked && pr.extension < 0.88 && targetExt >= 0.88) {
+        sfx.sfxPressSlam();
+        this.screenShake = Math.max(this.screenShake, 3);
+      }
+      pr.extension = targetExt;
+
+      if (!pr.blocked && pr.extension > 0.75) {
+        const crushZone = { x: pr.x + 3, y: pr.y, w: pr.w - 6, h: pr.h * pr.extension };
+        if (aabbOverlap(p, crushZone)) {
+          this.killPlayer('CRUSHED BY HYDRAULIC BALING PRESS');
+          return;
+        }
+      }
+    }
+
+    for (const a of lvl.augers) {
+      if (aabbOverlap(p, a)) {
+        this.killPlayer('PULLED INTO ROTATING GRAIN AUGER');
+        return;
+      }
+    }
+
+    for (const v of lvl.vents) {
+      const cycle = ((this.globalTime + v.phase) % v.period) / v.period;
+      v.erupting = cycle < 0.36;
+      if (v.erupting) {
+        if (Math.random() < 0.45) {
+          this.particles.push({
+            x: v.x + Math.random() * v.w,
+            y: v.y + Math.random() * v.h,
+            vx: (Math.random() - 0.5) * 35,
+            vy: -30 - Math.random() * 40,
+            life: 0.45,
+            maxLife: 0.45,
+            color: 'rgba(220, 230, 240, 0.55)',
+            size: 6
+          });
+        }
+        if (aabbOverlap(p, v)) {
+          p.health -= dt * 65;
+          if (p.health <= 0) {
+            this.killPlayer('SCALDED BY SUPERHEATED STEAM VENT');
+            return;
+          }
+        }
+      }
+    }
+
+    for (const arc of lvl.arcs) {
+      const cycle = ((this.globalTime + arc.phase) % arc.period) / arc.period;
+      arc.active = cycle < 0.38;
+      if (arc.active && aabbOverlap(p, arc)) {
+        sfx.sfxZap();
+        this.killPlayer('ELECTROCUTED BY HIGH-VOLTAGE BUSBAR');
+        return;
+      }
+    }
+
+    for (const gz of lvl.gasZones) {
+      if (gz.active && aabbOverlap(p, gz)) {
+        p.health -= dt * 26;
+        if (p.health <= 0) {
+          this.killPlayer('ASPHYXIATED BY PHOSPHINE FUMIGANT GAS');
+          return;
+        }
+      }
+    }
+
+    if (lvl.risingHazard && lvl.risingHazard.active) {
+      lvl.risingHazard.level = clamp(lvl.risingHazard.level + lvl.risingHazard.rate * dt, 0, 1);
+      if (lvl.risingHazard.level > 0.78) {
+        p.health -= dt * 34;
+        if (p.health <= 0) {
+          this.killPlayer(
+            lvl.risingHazard.type === 'grain'
+              ? 'SUFFOCATED BENEATH RISING WHEAT'
+              : 'SUBMERGED IN TOXIC SUMP RUNOFF'
+          );
+          return;
+        }
+      }
+    }
+
+    if (lvl.freezing) {
+      p.health -= dt * 3.2;
+      if (p.health <= 0) {
+        this.killPlayer('SUCCUMBED TO HYPOTHERMIA IN SEED VAULT');
+        return;
+      }
+    }
+
+    for (const ch of lvl.chutes) {
+      if (ch.active && Math.random() < 0.7) {
+        this.particles.push({
+          x: ch.x + (Math.random() - 0.5) * 14,
+          y: ch.y,
+          vx: (Math.random() - 0.5) * 18,
+          vy: 140 + Math.random() * 80,
+          life: 1.4,
+          maxLife: 1.4,
+          color: '#d4a348',
+          size: 3
+        });
+      }
+    }
+
+    for (const r of lvl.rats) {
+      if (r.scatterTimer > 0) {
+        r.scatterTimer -= dt;
+        const ang = Math.atan2(r.y - py, r.x - px);
+        r.x += Math.cos(ang) * 140 * dt;
+        r.y += Math.sin(ang) * 140 * dt;
+      } else {
+        const dToPlayer = dist(r.x, r.y, px, py);
+        const tx = dToPlayer < 190 ? px : r.homeX + Math.cos(this.globalTime * 2) * 24;
+        const ty = dToPlayer < 190 ? py : r.homeY + Math.sin(this.globalTime * 2) * 24;
+        const ang = Math.atan2(ty - r.y, tx - r.x);
+        r.x += Math.cos(ang) * 86 * dt;
+        r.y += Math.sin(ang) * 86 * dt;
+        if (dToPlayer < 24) {
+          p.health -= dt * 38;
+          if (p.health <= 0) {
+            this.killPlayer('OVERRUN BY STARVED GRANARY RATS');
+            return;
+          }
+        }
+      }
+    }
+
+    let closestThreat = 999;
+    for (const s of lvl.stalkers) {
+      const dToPlayer = dist(s.x, s.y, px, py);
+      closestThreat = Math.min(closestThreat, dToPlayer);
+
+      if (s.stunTimer > 0) {
+        s.stunTimer -= dt;
+        continue;
+      }
+
+      if (s.isHarvester || dToPlayer < 155) {
+        if (s.alertTimer <= 0 && !s.isHarvester) {
+          sfx.sfxStalkerAlert();
+        }
+        s.alertTimer = 3.0;
+        s.targetX = px;
+        s.targetY = py;
+      }
+
+      let goalX, goalY, moveSpeed;
+      if (s.alertTimer > 0) {
+        s.alertTimer -= dt;
+        goalX = s.targetX;
+        goalY = s.targetY;
+        moveSpeed = s.speed * (s.isHarvester ? 1.05 : 1.18);
+      } else {
+        const wp = s.patrol[s.patrolIdx];
+        goalX = wp.x;
+        goalY = wp.y;
+        moveSpeed = s.speed * 0.65;
+        if (dist(s.x, s.y, wp.x, wp.y) < 16) {
+          s.patrolIdx = (s.patrolIdx + 1) % s.patrol.length;
+        }
+      }
+
+      const ang = Math.atan2(goalY - s.y, goalX - s.x);
+      s.x += Math.cos(ang) * moveSpeed * dt;
+      s.y += Math.sin(ang) * moveSpeed * dt;
+
+      if (dToPlayer < s.radius + 10) {
+        this.killPlayer(
+          s.isHarvester
+            ? 'DISMEMBERED BY THE HARVESTER IN THE HEADHOUSE'
+            : 'CAUGHT BY THE SILO STALKER'
+        );
+        return;
+      }
+    }
+
+    const targetTerror = closestThreat < 240 ? clamp(1 - closestThreat / 240, 0, 1) : 0;
+    p.terror = lerp(p.terror, targetTerror, dt * 4);
+    if (p.terror > 0.35) {
+      sfx.heartbeatTimer -= dt * (1 + p.terror * 1.4);
+      if (sfx.heartbeatTimer <= 0) {
+        sfx.heartbeatTimer = 0.85;
+        sfx.sfxHeartbeat();
+      }
+    }
+
+    if (lvl.onUpdate) {
+      lvl.onUpdate(lvl, p, dt);
+    }
+
+    const shouldOpen = lvl.unlockCondition ? lvl.unlockCondition(lvl, p) : true;
+    if (shouldOpen && !lvl.exitDoor.open) {
+      lvl.exitDoor.open = true;
+      sfx.sfxDoorOpen();
+      this.showBanner('BULKHEAD UNSEALED — PROCEED TO EXIT!', '#4be37a', 2.8);
+    } else if (!shouldOpen && lvl.exitDoor.open) {
+      lvl.exitDoor.open = false;
+    }
+
+    if (lvl.exitDoor.open && aabbOverlap(p, lvl.exitDoor)) {
+      this.completeCurrentLevel();
+      return;
+    }
+
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const pt = this.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) this.particles.splice(i, 1);
+    }
+
+    for (let i = this.soundRipples.length - 1; i >= 0; i--) {
+      const sr = this.soundRipples[i];
+      sr.r += 220 * dt;
+      sr.alpha -= dt * 1.3;
+      if (sr.r >= sr.maxR || sr.alpha <= 0) this.soundRipples.splice(i, 1);
+    }
+  }
+
+  getOverheadStrobeIntensity() {
+    if (!this.level || this.level.strobePeriod > 100) return 0;
+    const t = this.globalTime % this.level.strobePeriod;
+    const onWindow = this.level.strobePeriod * this.level.strobeDuty;
+    if (t < onWindow) {
+      return Math.sin(this.globalTime * 75) > -0.65 ? 1 : 0.35;
+    }
+    return 0;
+  }
+
+  render() {
+    const ctx = this.ctx;
+    ctx.save();
+
+    if (this.screenShake > 0) {
+      ctx.translate(
+        (Math.random() - 0.5) * this.screenShake,
+        (Math.random() - 0.5) * this.screenShake
+      );
+    }
+
+    if (this.state === 'TITLE' || this.state === 'LEVEL_SELECT' || this.state === 'HOW_TO_PLAY') {
+      this.renderTitleBackdrop(ctx);
+    } else if (this.state === 'ENDING') {
+      this.renderEndingBackdrop(ctx);
+    } else if (this.level && this.player) {
+      this.renderGameplay(ctx);
+      this.renderHUD(ctx);
+    }
+
+    this.renderPostEffects(ctx);
+    ctx.restore();
+  }
+
+  renderTitleBackdrop(ctx) {
+    const strobe = Math.sin(this.globalTime * 4.5) > 0.65 ? 1 : 0.12;
+    ctx.fillStyle = '#08090b';
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+    ctx.save();
+    ctx.globalAlpha = strobe * 0.35;
+    ctx.fillStyle = '#252b34';
+    for (let sx = 60; sx < CANVAS_W; sx += 180) {
+      ctx.fillRect(sx, 80, 110, 480);
+      ctx.beginPath();
+      ctx.arc(sx + 55, 80, 55, Math.PI, 0);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const beamX = CANVAS_W / 2 + Math.sin(this.globalTime * 1.1) * 280;
+    const grad = ctx.createRadialGradient(beamX, 260, 20, beamX, 260, 260);
+    grad.addColorStop(0, 'rgba(230, 161, 50, 0.18)');
+    grad.addColorStop(1, 'rgba(230, 161, 50, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+  }
+
+  renderEndingBackdrop(ctx) {
+    const sky = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+    sky.addColorStop(0, '#131d2b');
+    sky.addColorStop(0.6, '#3b322c');
+    sky.addColorStop(1, '#c97b36');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+    ctx.fillStyle = '#0d0f12';
+    ctx.fillRect(0, 470, CANVAS_W, 170);
+  }
+
+  renderGameplay(ctx) {
+    const lvl = this.level;
+    const p = this.player;
+    const strobeVal = this.getOverheadStrobeIntensity();
+    const playerFlash = p.strobePulseTimer > 0 ? 1 : 0;
+
+    ctx.fillStyle = COLORS.floorMetal;
+    ctx.fillRect(0, PLAY_TOP, CANVAS_W, PLAY_H);
+
+    ctx.strokeStyle = '#22262c';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < CANVAS_W; x += 32) {
+      ctx.beginPath();
+      ctx.moveTo(x, PLAY_TOP);
+      ctx.lineTo(x, CANVAS_H);
+      ctx.stroke();
+    }
+    for (let y = PLAY_TOP; y < CANVAS_H; y += 32) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(CANVAS_W, y);
+      ctx.stroke();
+    }
+
+    for (const pl of lvl.plates) {
+      ctx.fillStyle = pl.active ? '#2b5438' : '#262b33';
+      ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+      ctx.strokeStyle = pl.active ? '#58e382' : '#d48b28';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(pl.x + 2, pl.y + 2, pl.w - 4, pl.h - 4);
+      ctx.fillStyle = pl.active ? '#58e382' : '#d48b28';
+      ctx.font = 'bold 10px monospace';
+      ctx.fillText('SCALE', pl.x + 8, pl.y + pl.h / 2 + 3);
+    }
+
+    for (const cv of lvl.conveyors) SpriteArt.drawConveyor(ctx, cv, this.globalTime);
+
+    for (const ld of lvl.ladders) {
+      ctx.fillStyle = '#2a2e35';
+      ctx.fillRect(ld.x, ld.y, 4, ld.h);
+      ctx.fillRect(ld.x + ld.w - 4, ld.y, 4, ld.h);
+      ctx.fillStyle = '#8b939e';
+      for (let ry = ld.y + 8; ry < ld.y + ld.h; ry += 14) {
+        ctx.fillRect(ld.x + 4, ry, ld.w - 8, 3);
+      }
+    }
+
+    for (const v of lvl.vents) {
+      ctx.fillStyle = '#181b20';
+      ctx.fillRect(v.x, v.y, v.w, v.h);
+      ctx.strokeStyle = v.erupting ? '#ff6b4a' : '#525b66';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(v.x, v.y, v.w, v.h);
+      for (let gy = v.y + 8; gy < v.y + v.h - 4; gy += 8) {
+        ctx.beginPath();
+        ctx.moveTo(v.x + 5, gy);
+        ctx.lineTo(v.x + v.w - 5, gy);
+        ctx.stroke();
+      }
+    }
+
+    if (lvl.checkpoint) {
+      const cp = lvl.checkpoint;
+      ctx.save();
+      ctx.translate(cp.x, cp.y);
+      ctx.strokeStyle = cp.reached ? '#4be3ff' : '#636c78';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = cp.reached ? '#4be3ff' : '#4a525d';
+      ctx.beginPath();
+      ctx.arc(0, 0, 5 + Math.sin(this.globalTime * 5) * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (const a of lvl.augers) SpriteArt.drawAuger(ctx, a, this.globalTime);
+    for (const b of lvl.breakers) {
+      SpriteArt.drawBreaker(ctx, b);
+      if (b.label) {
+        ctx.fillStyle = '#e0dcd0';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText(b.label, b.x + 9, b.y - 4);
+      }
+    }
+    for (const v of lvl.valves) SpriteArt.drawValve(ctx, v);
+
+    for (const it of lvl.items) {
+      if (it.collected) continue;
+      ctx.save();
+      ctx.translate(it.x, it.y + Math.sin(this.globalTime * 4) * 3);
+      ctx.fillStyle = it.type === 'fuse' ? '#4be3ff' : '#f2be49';
+      ctx.beginPath();
+      ctx.arc(0, 0, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 9px monospace';
+      ctx.fillText(it.type === 'fuse' ? 'F' : 'K', -3, 3);
+      ctx.restore();
+    }
+
+    for (const w of lvl.walls) {
+      ctx.fillStyle = COLORS.wallSteel;
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.strokeStyle = COLORS.wallHighlight;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(w.x + 0.5, w.y + 0.5, w.w - 1, w.h - 1);
+    }
+
+    SpriteArt.drawDoor(ctx, lvl.exitDoor);
+
+    for (const c of lvl.crates) SpriteArt.drawCrate(ctx, c);
+    for (const pr of lvl.presses) SpriteArt.drawPress(ctx, pr);
+
+    for (const arc of lvl.arcs) {
+      ctx.fillStyle = '#1d2229';
+      ctx.fillRect(arc.x, arc.y, arc.w, 6);
+      ctx.fillRect(arc.x, arc.y + arc.h - 6, arc.w, 6);
+      if (arc.active) {
+        ctx.strokeStyle = COLORS.electricCyan;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        let ay = arc.y + 6;
+        ctx.moveTo(arc.x + arc.w / 2, ay);
+        while (ay < arc.y + arc.h - 6) {
+          ay += 12;
+          ctx.lineTo(arc.x + arc.w / 2 + (Math.random() - 0.5) * 24, Math.min(arc.y + arc.h - 6, ay));
+        }
+        ctx.stroke();
+      }
+    }
+
+    for (const r of lvl.rats) {
+      ctx.fillStyle = '#4a3c35';
+      for (let i = 0; i < r.count; i++) {
+        const ang = i * 1.7 + this.globalTime * 7;
+        const rad = (i % 5) * 4.2;
+        const rx = r.x + Math.cos(ang) * rad;
+        const ry = r.y + Math.sin(ang) * rad;
+        ctx.beginPath();
+        ctx.ellipse(rx, ry, 4, 2.5, ang, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    SpriteArt.drawPlayer(ctx, p, this.globalTime);
+
+    if (lvl.risingHazard && lvl.risingHazard.level > 0.01) {
+      const alpha = lvl.risingHazard.level * 0.58;
+      ctx.fillStyle =
+        lvl.risingHazard.type === 'grain'
+          ? `rgba(196, 146, 54, ${alpha})`
+          : `rgba(38, 74, 58, ${alpha})`;
+      ctx.fillRect(16, PLAY_TOP + 16, CANVAS_W - 32, PLAY_H - 32);
+    }
+
+    for (const gz of lvl.gasZones) {
+      if (!gz.active) continue;
+      ctx.fillStyle = 'rgba(72, 168, 62, 0.24)';
+      ctx.fillRect(gz.x, gz.y, gz.w, gz.h);
+      ctx.strokeStyle = 'rgba(105, 224, 92, 0.45)';
+      ctx.strokeRect(gz.x, gz.y, gz.w, gz.h);
+    }
+
+    for (const pt of this.particles) {
+      ctx.fillStyle = pt.color;
+      ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
+      ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+    }
+    ctx.globalAlpha = 1;
+
+    for (const sr of this.soundRipples) {
+      ctx.strokeStyle = sr.color;
+      ctx.globalAlpha = clamp(sr.alpha, 0, 1);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(sr.x, sr.y, sr.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    this.renderLightingLayer(ctx, strobeVal, playerFlash);
+
+    const px = p.x + p.w / 2;
+    const py = p.y + p.h / 2;
+    for (const s of lvl.stalkers) {
+      const d = dist(px, py, s.x, s.y);
+      const angToS = Math.atan2(s.y - py, s.x - px);
+      const angDiff = Math.abs(Math.atan2(Math.sin(angToS - p.facingAngle), Math.cos(angToS - p.facingAngle)));
+      const inHeadlamp = p.headlampOn && d < 250 && angDiff < 0.58;
+      const vis = Math.max(
+        strobeVal * 0.95,
+        playerFlash,
+        inHeadlamp ? 1 - d / 260 : 0,
+        d < 55 ? 0.85 : 0
+      );
+      SpriteArt.drawStalker(ctx, s, this.globalTime, vis);
+    }
+
+    this.renderInteractionPrompt(ctx);
+  }
+
+  renderLightingLayer(ctx, strobeVal, playerFlash) {
+    const lctx = this.lightCtx;
+    const lvl = this.level;
+    const p = this.player;
+    const px = p.x + p.w / 2;
+    const py = p.y + p.h / 2;
+
+    lctx.globalCompositeOperation = 'source-over';
+    lctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+
+    const effectiveDark = clamp(
+      lvl.ambientDarkness * (1 - strobeVal * 0.85) * (1 - playerFlash * 0.95),
+      0.04,
+      0.97
+    );
+    lctx.fillStyle = `rgba(5, 6, 9, ${effectiveDark})`;
+    lctx.fillRect(0, PLAY_TOP, CANVAS_W, PLAY_H);
+
+    lctx.globalCompositeOperation = 'destination-out';
+
+    const selfGrad = lctx.createRadialGradient(px, py, 10, px, py, playerFlash > 0 ? 290 : 72);
+    selfGrad.addColorStop(0, 'rgba(255,255,255,1)');
+    selfGrad.addColorStop(1, 'rgba(255,255,255,0)');
+    lctx.fillStyle = selfGrad;
+    lctx.beginPath();
+    lctx.arc(px, py, playerFlash > 0 ? 290 : 72, 0, Math.PI * 2);
+    lctx.fill();
+
+    if (p.headlampOn) {
+      const coneRange = 270;
+      const spread = 0.52;
+      const coneGrad = lctx.createRadialGradient(px, py, 12, px, py, coneRange);
+      coneGrad.addColorStop(0, 'rgba(255,255,255,0.98)');
+      coneGrad.addColorStop(0.7, 'rgba(255,255,255,0.65)');
+      coneGrad.addColorStop(1, 'rgba(255,255,255,0)');
+      lctx.fillStyle = coneGrad;
+      lctx.beginPath();
+      lctx.moveTo(px, py);
+      lctx.arc(px, py, coneRange, p.facingAngle - spread, p.facingAngle + spread);
+      lctx.closePath();
+      lctx.fill();
+    }
+
+    const door = lvl.exitDoor;
+    const dx = door.x + door.w / 2;
+    const dy = door.y + door.h / 2;
+    const doorGrad = lctx.createRadialGradient(dx, dy, 6, dx, dy, 68);
+    doorGrad.addColorStop(0, 'rgba(255,255,255,0.85)');
+    doorGrad.addColorStop(1, 'rgba(255,255,255,0)');
+    lctx.fillStyle = doorGrad;
+    lctx.beginPath();
+    lctx.arc(dx, dy, 68, 0, Math.PI * 2);
+    lctx.fill();
+
+    ctx.drawImage(this.lightCanvas, 0, 0);
+
+    if (p.headlampOn) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const beam = ctx.createRadialGradient(px, py, 10, px, py, 250);
+      beam.addColorStop(0, 'rgba(255, 232, 175, 0.16)');
+      beam.addColorStop(1, 'rgba(255, 232, 175, 0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.arc(px, py, 250, p.facingAngle - 0.5, p.facingAngle + 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  renderInteractionPrompt(ctx) {
+    const p = this.player;
+    const px = p.x + p.w / 2;
+    const py = p.y + p.h / 2;
+    let prompt = null;
+
+    for (const b of this.level.breakers) {
+      if (dist(px, py, b.x + b.w / 2, b.y + b.h / 2) <= 42) {
+        prompt = '[E] TOGGLE BREAKER';
+      }
+    }
+    for (const v of this.level.valves) {
+      if (dist(px, py, v.x + v.w / 2, v.y + v.h / 2) <= 42) {
+        prompt = '[E] TURN VALVE';
+      }
+    }
+    if (prompt) {
+      ctx.fillStyle = 'rgba(12, 14, 18, 0.85)';
+      ctx.fillRect(px - 68, py - 34, 136, 18);
+      ctx.strokeStyle = '#e6a132';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px - 68, py - 34, 136, 18);
+      ctx.fillStyle = '#e6a132';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(prompt, px, py - 21);
+      ctx.textAlign = 'left';
+    }
+  }
+
+  renderHUD(ctx) {
+    const lvl = this.level;
+    const p = this.player;
+
+    ctx.fillStyle = COLORS.hudBg;
+    ctx.fillRect(0, 0, CANVAS_W, HUD_H);
+    ctx.strokeStyle = COLORS.hudBorder;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, HUD_H);
+    ctx.lineTo(CANVAS_W, HUD_H);
+    ctx.stroke();
+
+    ctx.fillStyle = COLORS.amber;
+    ctx.font = 'bold 13px monospace';
+    ctx.fillText(lvl.title, 14, 20);
+
+    ctx.fillStyle = COLORS.textMain;
+    ctx.font = '11px monospace';
+    ctx.fillText(`OBJ: ${lvl.objectiveText.slice(0, 62)}`, 14, 39);
+
+    const drawBar = (x, y, w, label, val, color) => {
+      ctx.fillStyle = '#1b1f26';
+      ctx.fillRect(x, y, w, 10);
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w * clamp(val / 100, 0, 1), 10);
+      ctx.strokeStyle = '#3a414d';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, w, 10);
+      ctx.fillStyle = '#cfd4dc';
+      ctx.font = 'bold 9px monospace';
+      ctx.fillText(label, x, y - 3);
+    };
+
+    drawBar(475, 18, 86, 'VITALS', p.health, p.health < 30 ? '#ff3b2f' : '#49c96b');
+    drawBar(572, 18, 86, 'STAMINA', p.stamina, '#e6a132');
+    drawBar(669, 18, 86, 'STROBE [SPC]', p.battery, '#4be3ff');
+
+    const invText = p.inventory.length > 0 ? `GEAR: ${p.inventory.length}` : 'GEAR: 0';
+    ctx.fillStyle = '#b4bac4';
+    ctx.font = '10px monospace';
+    ctx.fillText(invText, 475, 44);
+    ctx.fillText(`TIME: ${this.levelTime.toFixed(1)}s`, 572, 44);
+
+    if (this.messageBanner.timer > 0) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 12, 16, 0.9)';
+      ctx.fillRect(CANVAS_W / 2 - 220, PLAY_TOP + 12, 440, 28);
+      ctx.strokeStyle = this.messageBanner.color;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(CANVAS_W / 2 - 220, PLAY_TOP + 12, 440, 28);
+      ctx.fillStyle = this.messageBanner.color;
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(this.messageBanner.text, CANVAS_W / 2, PLAY_TOP + 30);
+      ctx.restore();
+    }
+  }
+
+  renderPostEffects(ctx) {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+    for (let y = 0; y < CANVAS_H; y += 4) {
+      ctx.fillRect(0, y, CANVAS_W, 1);
+    }
+
+    if (this.state === 'PLAYING' && this.player && this.player.terror > 0.1) {
+      ctx.strokeStyle = `rgba(217, 45, 32, ${this.player.terror * 0.55})`;
+      ctx.lineWidth = 14 * this.player.terror;
+      ctx.strokeRect(0, PLAY_TOP, CANVAS_W, PLAY_H);
+    }
+  }
+}
+
+// ============================================================================
+// BOOTSTRAP FIXED-TIMESTEP LOOP IMMEDIATELY ON DOM READY
+// ============================================================================
+function bootGranaryGame() {
+  const canvas = document.getElementById('gameCanvas');
+  if (!canvas) return;
+  canvas.focus();
+  const game = new GranaryGame(canvas);
+
+  let lastTime = performance.now();
+  let accumulator = 0;
+
+  function frame(now) {
+    const frameTime = Math.min(0.1, (now - lastTime) / 1000);
+    lastTime = now;
+    accumulator += frameTime;
+
+    while (accumulator >= FIXED_DT) {
+      game.update(FIXED_DT);
+      input.endFrame();
+      accumulator -= FIXED_DT;
+    }
+
+    game.render();
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootGranaryGame);
+} else {
+  bootGranaryGame();
+}
+</script>
+</body>
+</html>
