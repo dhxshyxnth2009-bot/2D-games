@@ -1,0 +1,3013 @@
+--danger: #ef476f;
+      --crystal: #4cc9f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }elative;
+      width: 100vw;html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #08120e;
+      font-family: 'Fredoka', sans-serif;
+      color: var(--cream);
+    }
+
+    #game-wrapper {
+      position: r<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TREE TOP SURVIVOR — Ancient Canopy Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #ffd166;
+      --gold-dark: #e09f3e;
+      --emerald: #2ec4b6;
+      --forest-deep: #0b1d16;
+      --forest-mid: #163327;
+      --wood-dark: #2c1810;
+      --wood-light: #5c3422;
+      --cream: #fdf8e7;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #132a1e;
+    }
+
+    /* Overlay Screens */
+    .ui-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      z-index: 10;
+    }
+
+    .ui-layer.active {
+      pointer-events: auto;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .ui-layer.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97);
+    }
+
+    /* Title & Main Menu */
+    .menu-backdrop {
+      background: radial-gradient(circle at 50% 35%, rgba(16, 38, 28, 0.45), rgba(6, 16, 12, 0.82));
+    }
+
+    .game-logo-wrap {
+      text-align: center;
+      margin-bottom: 22px;
+      animation: floatLogo 4s ease-in-out infinite;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .subtitle-tag {
+      display: inline-block;
+      background: rgba(255, 209, 102, 0.16);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      color: var(--gold);
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      backdrop-filter: blur(4px);
+    }
+
+    .game-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: clamp(2.1rem, 6vw, 4.3rem);
+      line-height: 1.05;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #fff5cc 0%, #ffd166 48%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 5px 0 #2b1407) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.75));
+    }
+
+    .legend-badge {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(90deg, #b45309, #f59e0b, #b45309);
+      color: #fffbeb;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 16px;
+      border-radius: 999px;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.45);
+    }
+
+    .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      width: min(310px, 88vw);
+    }
+
+    .btn-wood {
+      position: relative;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: 1px;
+      color: #fff8e7;
+      background: linear-gradient(180deg, #6f3f28 0%, #482516 100%);
+      border: 2px solid #9c6644;
+      border-bottom: 5px solid #29130a;
+      border-radius: 16px;
+      padding: 13px 20px;
+      cursor: pointer;
+      text-align: center;
+      text-shadow: 0 2px 2px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .btn-wood:hover {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.12);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .btn-wood:active {
+      transform: translateY(2px) scale(0.98);
+      border-bottom-width: 2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #2b9348 0%, #1b5e20 100%);
+      border-color: #80ed99;
+      border-bottom-color: #0d3311;
+      font-size: 1.22rem;
+      padding: 15px 22px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      border-color: #fde68a;
+      border-bottom-color: #78350f;
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #e11d48 0%, #9f1239 100%);
+      border-color: #fda4af;
+      border-bottom-color: #4c0519;
+    }
+
+    /* Modal Panels */
+    .panel-card {
+      background: linear-gradient(180deg, rgba(28, 52, 40, 0.96) 0%, rgba(14, 29, 22, 0.98) 100%);
+      border: 2px solid #8d6e63;
+      border-radius: 24px;
+      padding: 22px;
+      width: min(720px, 94vw);
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .panel-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.3rem, 3.5vw, 1.85rem);
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .btn-close {
+      background: #482516;
+      border: 2px solid #9c6644;
+      color: #fff;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 7px 14px;
+      cursor: pointer;
+    }
+
+    .btn-close:hover {
+      background: #6f3f28;
+    }
+
+    /* Level Select Grid */
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 540px) {
+      .level-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+    }
+
+    .lvl-tile {
+      position: relative;
+      background: linear-gradient(180deg, #274c3b 0%, #173025 100%);
+      border: 2px solid #4d8b6f;
+      border-radius: 16px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .lvl-tile:hover:not(.locked) {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+    }
+
+    .lvl-tile.locked {
+      opacity: 0.48;
+      cursor: not-allowed;
+      background: #14221c;
+      border-color: #2b4238;
+    }
+
+    .lvl-tile.boss-tile {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #5c2b16 0%, #2e1309 100%);
+    }
+
+    .lvl-num {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .lvl-biome {
+      font-size: 0.65rem;
+      color: #a7f3d0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 2px 0;
+    }
+
+    .lvl-stars {
+      font-size: 0.78rem;
+      color: var(--gold);
+    }
+
+    /* How To Play & Settings */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .guide-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .guide-box h4 {
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    .guide-box p, .guide-box li {
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .guide-box ul {
+      padding-left: 18px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .toggle-btn {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: none;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      background: #2b9348;
+      color: #fff;
+    }
+
+    .toggle-btn.off {
+      background: #475569;
+      color: #cbd5e1;
+    }
+
+    /* HUD */
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    #hud.hidden {
+      display: none;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      background: rgba(13, 28, 21, 0.82);
+      border: 1.5px solid rgba(255, 209, 102, 0.35);
+      backdrop-filter: blur(6px);
+      border-radius: 14px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      background: linear-gradient(180deg, #5c3422, #381e12);
+      border: 1.5px solid #9c6644;
+      color: #fff;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .hud-btn:hover {
+      filter: brightness(1.15);
+    }
+
+    .progress-bar-wrap {
+      width: 110px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #34d399, #ffd166);
+      border-radius: 999px;
+      transition: width 0.15s ease;
+    }
+
+    /* Boss Health Bar */
+    #boss-hud {
+      position: absolute;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, 88vw);
+      background: rgba(26, 10, 14, 0.88);
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 8px 14px;
+      z-index: 8;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    #boss-hud.hidden {
+      display: none;
+    }
+
+    .boss-name {
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      color: #ffd166;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+    }
+
+    .boss-hp-track {
+      width: 100%;
+      height: 12px;
+      background: #3b0d17;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .boss-hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444, #f59e0b);
+      transition: width 0.2s ease;
+    }
+
+    /* Toast / Story Banner */
+    #banner-toast {
+      position: absolute;
+      top: 105px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(15, 34, 25, 0.92);
+      border: 1.5px solid var(--gold);
+      color: #fffbeb;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 9;
+      text-align: center;
+      max-width: 90vw;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    #banner-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mobile Touch Controls */
+    #touch-controls {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 9;
+    }
+
+    #touch-controls.hidden {
+      display: none;
+    }
+
+    .touch-dpad {
+      display: flex;
+      gap: 14px;
+      pointer-events: auto;
+    }
+
+    .touch-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: rgba(20, 44, 34, 0.65);
+      border: 2.5px solid rgba(255, 209, 102, 0.55);
+      color: #fff8e7;
+      font-size: 1.55rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+    }
+
+    .touch-btn.jump-btn {
+      width: 76px;
+      height: 76px;
+      background: rgba(43, 147, 72, 0.72);
+      border-color: #80ed99;
+      font-size: 1rem;
+      pointer-events: auto;
+    }
+
+    .touch-btn.pressed {
+      transform: scale(0.91);
+      background: rgba(255, 209, 102, 0.45);
+    }
+
+    /* Confirmation Inline Box (No confirm()/alert()) */
+    .confirm-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(225, 29, 72, 0.18);
+      border: 1px solid #fb7185;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-group">
+        <div class="hud-pill" id="hud-level">🌲 Level 1/25</div>
+        <div class="hud-pill" id="hud-hearts">❤️❤️❤️</div>
+        <div class="hud-pill" id="hud-fruits">🍑 0/0</div>
+        <div class="hud-pill" id="hud-crystals">💎 0/0</div>
+        <div class="hud-pill" id="hud-score">⭐ 0</div>
+      </div>
+      <div class="hud-group">
+        <div class="hud-pill" title="Climb Altitude">
+          <span>🏔️</span>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" id="altitude-fill"></div></div>
+        </div>
+        <button class="hud-btn" id="btn-hud-pause">⏸ Pause (P)</button>
+      </div>
+    </div>
+
+    <!-- Boss Health Bar (Level 25) -->
+    <div id="boss-hud" class="hidden">
+      <div class="boss-name">👑 ANCIENT CANOPY GUARDIAN — STOMP OR HIT WITH CRYSTALS!</div>
+      <div class="boss-hp-track"><div class="boss-hp-fill" id="boss-hp-fill"></div></div>
+    </div>
+
+    <!-- Banner Notification -->
+    <div id="banner-toast">Checkpoint Activated!</div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touch-controls" class="hidden">
+      <div class="touch-dpad">
+        <button class="touch-btn" id="touch-left" aria-label="Move Left">◀</button>
+        <button class="touch-btn" id="touch-right" aria-label="Move Right">▶</button>
+      </div>
+      <button class="touch-btn jump-btn" id="touch-jump" aria-label="Jump">JUMP</button>
+    </div>
+
+    <!-- MAIN MENU -->
+    <div id="screen-menu" class="ui-layer menu-backdrop active">
+      <div class="game-logo-wrap">
+        <div class="subtitle-tag">25 Levels • Ancient Canopy Expedition</div>
+        <h1 class="game-title">TREE TOP<br>SURVIVOR</h1>
+        <div id="legend-status" class="legend-badge" style="display:none;">👑 TREE TOP LEGEND</div>
+      </div>
+
+      <div class="menu-buttons">
+        <button class="btn-wood btn-primary" id="btn-play">▶ PLAY GAME</button>
+        <button class="btn-wood" id="btn-levels">🗺️ LEVEL SELECT (25)</button>
+        <button class="btn-wood" id="btn-howto">📖 HOW TO PLAY</button>
+        <button class="btn-wood" id="btn-settings">⚙️ SETTINGS</button>
+        <button class="btn-wood" id="btn-credits">✨ CREDITS</button>
+      </div>
+    </div>
+
+    <!-- LEVEL SELECT MODAL -->
+    <div id="screen-levels" class="ui-layer menu-backdrop hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">ASCENT MAP — 25 LEVELS</h2>
+          <button class="btn-close" data-close>✕ Back</button>
+        </div>
+        <p style="margin-bottom:12px; font-size:0.9rem; color:#cbd5e1;">
+          Climb from the sunlit roots through storms and mist to defeat the Final Guardian on Level 25 and claim the Golden Crown!
+        </p>
+        <div class="level-grid" id="level-grid"></div>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY MODAL -->
+    <div id="screen-howto" class="ui-layer menu-backdrop hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">EXPEDITION GUIDE</h2>
+          <button class="btn-close" data-close>✕ Back</button>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-box">
+            <h4>🎮 Controls</h4>
+            <ul>
+              <li><strong>A / D or ◀ / ▶:</strong> Run & air-steer</li>
+              <li><strong>SPACE / W / ▲:</strong> Jump (hold for higher jump) & climb vines</li>
+              <li><strong>P:</strong> Pause game</li>
+              <li><strong>ESC:</strong> Return to main menu</li>
+            </ul>
+          </div>
+          <div class="guide-box">
+            <h4>🌿 Tree Mechanics</h4>
+            <ul>
+              <li><strong>Solid Branches:</strong> Safe sturdy wood ledges.</li>
+              <li><strong>Cracked Branches:</strong> Shake and collapse shortly after stepping on them!</li>
+              <li><strong>Swaying Branches:</strong> Moving platforms that carry you.</li>
+              <li><strong>Bouncy Caps:</strong> Launch you high into the canopy.</li>
+              <li><strong>Vines:</strong> Hold Up/Jump near vines to climb safely.</li>
+            </ul>
+          </div>
+          <div class="guide-box">
+            <h4>💎 Treasures & Checkpoints</h4>
+            <ul>
+              <li><strong>Golden Fruits 🍑:</strong> Restore health & boost score.</li>
+              <li><strong>Magical Crystals 💎:</strong> Unlock mastery stars & empower your ascent.</li>
+              <li><strong>Lantern Totems 🏮:</strong> Save your respawn checkpoint mid-climb.</li>
+            </ul>
+          </div>
+          <div class="guide-box">
+            <h4>🦅 Hazards & Weather</h4>
+            <ul>
+              <li><strong>Canopy Birds & Owls:</strong> Patrol & swoop—jump on top of them or avoid!</li>
+              <li><strong>Thorns & Falling Acorns:</strong> Watch for rustling leaves above.</li>
+              <li><strong>Wind, Rain & Storms:</strong> High altitude gusts push you horizontally.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="screen-settings" class="ui-layer menu-backdrop hidden">
+      <div class="panel-card" style="max-width:480px;">
+        <div class="panel-header">
+          <h2 class="panel-title">SETTINGS</h2>
+          <button class="btn-close" data-close>✕ Back</button>
+        </div>
+        <div class="setting-row">
+          <span>🔊 Sound Effects (SFX)</span>
+          <button class="toggle-btn" id="toggle-sfx">ON</button>
+        </div>
+        <div class="setting-row">
+          <span>🎵 Ambient Canopy Music</span>
+          <button class="toggle-btn" id="toggle-music">ON</button>
+        </div>
+        <div class="setting-row">
+          <span>📱 On-Screen Touch Controls</span>
+          <button class="toggle-btn" id="toggle-touch">AUTO</button>
+        </div>
+        <div class="setting-row">
+          <span>🗑️ Save Data</span>
+          <button class="btn-wood btn-danger" style="padding:7px 14px; font-size:0.85rem;" id="btn-reset-ask">Reset Progress</button>
+        </div>
+        <div id="reset-confirm-area" class="confirm-box hidden">
+          <span style="font-size:0.85rem;">Erase all 25 levels & scores?</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-wood btn-danger" style="padding:6px 12px; font-size:0.8rem;" id="btn-reset-yes">Yes, Reset</button>
+            <button class="btn-close" style="padding:6px 10px; font-size:0.8rem;" id="btn-reset-no">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREDITS MODAL -->
+    <div id="screen-credits" class="ui-layer menu-backdrop hidden">
+      <div class="panel-card" style="max-width:480px; text-align:center;">
+        <div class="panel-header">
+          <h2 class="panel-title">CREDITS</h2>
+          <button class="btn-close" data-close>✕ Back</button>
+        </div>
+        <p style="font-size:1.05rem; color:var(--gold); font-weight:700; margin-bottom:8px;">TREE TOP SURVIVOR</p>
+        <p style="font-size:0.92rem; color:#cbd5e1; line-height:1.6; margin-bottom:14px;">
+          Crafted with HTML5 Canvas, CSS3, Vanilla JavaScript & Web Audio API.<br>
+          Procedural Character Sprites, Physics Engine, Dynamic Weather & 25-Level Canopy Architecture.
+        </p>
+        <div class="guide-box" style="text-align:left; margin-bottom:14px;">
+          <p><strong>Design & Engineering:</strong> Canopy Studio Interactive</p>
+          <p><strong>Audio Synthesis:</strong> Procedural WebAudio Synth Engine</p>
+          <p><strong>Your Best Total Score:</strong> <span id="credits-score" style="color:var(--gold); font-weight:700;">0</span></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="screen-pause" class="ui-layer menu-backdrop hidden">
+      <div class="panel-card" style="max-width:360px; text-align:center;">
+        <h2 class="panel-title" style="margin-bottom:16px;">EXPEDITION PAUSED</h2>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn-wood btn-primary" id="btn-resume">▶ RESUME (P)</button>
+          <button class="btn-wood" id="btn-restart-level">🔄 RESTART LEVEL</button>
+          <button class="btn-wood" id="btn-pause-menu">🏠 MAIN MENU (ESC)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE / GAME OVER / VICTORY MODAL -->
+    <div id="screen-end" class="ui-layer menu-backdrop hidden">
+      <div class="panel-card" style="max-width:440px; text-align:center;">
+        <div id="end-badge" class="subtitle-tag">LEVEL CLEARED!</div>
+        <h2 class="panel-title" id="end-title" style="margin-bottom:10px;">CANOPY REACHED</h2>
+        <p id="end-desc" style="color:#e2e8f0; font-size:0.95rem; margin-bottom:16px;">
+          You ascended safely to the next branch!
+        </p>
+        <div class="guide-box" style="margin-bottom:18px; display:flex; justify-content:space-around;">
+          <div>
+            <div style="font-size:0.8rem; color:#94a3b8;">FRUITS</div>
+            <div id="end-fruits" style="font-size:1.15rem; font-weight:700; color:#ffd166;">0/0</div>
+          </div>
+          <div>
+            <div style="font-size:0.8rem; color:#94a3b8;">CRYSTALS</div>
+            <div id="end-crystals" style="font-size:1.15rem; font-weight:700; color:#4cc9f0;">0/0</div>
+          </div>
+          <div>
+            <div style="font-size:0.8rem; color:#94a3b8;">SCORE</div>
+            <div id="end-score" style="font-size:1.15rem; font-weight:700; color:#80ed99;">0</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;" id="end-buttons">
+          <button class="btn-wood btn-primary" id="btn-next-level">▶ NEXT LEVEL</button>
+          <button class="btn-wood" id="btn-retry-level">🔄 PLAY AGAIN</button>
+          <button class="btn-wood" id="btn-end-menu">🏠 MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * TREE TOP SURVIVOR — Complete 2D HTML5 Canvas Platform Adventure
+     * Architecture:
+     * 1. StorageManager  - Persistent localStorage progression & settings
+     * 2. SoundEngine     - Web Audio API procedural SFX & gentle ambient music
+     * 3. SpriteBank      - Offscreen Canvas procedural sprites & textures
+     * 4. LevelGenerator  - 25 uniquely structured, progressively challenging levels
+     * 5. Physics & Entities - Player, Platforms, Enemies, Boss, Collectibles, Particles
+     * 6. GameEngine      - Fixed-step update loop, camera, weather & rendering
+     * ============================================================================
+     */
+
+    // ============================================================================
+    // 1. STORAGE MANAGER
+    // ============================================================================
+    class StorageManager {
+      constructor() {
+        this.key = 'treetop_survivor_save_v1';
+        this.data = this.load();
+      }
+
+      getDefault() {
+        return {
+          unlockedLevel: 1,
+          isLegend: false,
+          levelStats: {}, // { [lvl]: { bestScore, stars, fruits, crystals } }
+          settings: {
+            sfx: true,
+            music: true,
+            touch: 'auto' // 'auto' | 'on' | 'off'
+          }
+        };
+      }
+
+      load() {
+        try {
+          const raw = localStorage.getItem(this.key);
+          if (!raw) return this.getDefault();
+          const parsed = JSON.parse(raw);
+          return {
+            ...this.getDefault(),
+            ...parsed,
+            settings: { ...this.getDefault().settings, ...(parsed.settings || {}) }
+          };
+        } catch (e) {
+          return this.getDefault();
+        }
+      }
+
+      save() {
+        try {
+          localStorage.setItem(this.key, JSON.stringify(this.data));
+        } catch (e) {
+          // Ignore storage quota errors
+        }
+      }
+
+      reset() {
+        this.data = this.getDefault();
+        this.save();
+      }
+
+      recordLevelWin(levelNum, score, fruitsCollected, totalFruits, crystalsCollected, totalCrystals) {
+        if (levelNum >= this.data.unlockedLevel && levelNum < 25) {
+          this.data.unlockedLevel = levelNum + 1;
+        }
+        if (levelNum === 25) {
+          this.data.isLegend = true;
+        }
+
+        let stars = 1;
+        if (totalCrystals === 0 || crystalsCollected >= Math.ceil(totalCrystals * 0.6)) stars = 2;
+        if (crystalsCollected === totalCrystals && fruitsCollected >= Math.ceil(totalFruits * 0.75)) stars = 3;
+
+        const prev = this.data.levelStats[levelNum] || { bestScore: 0, stars: 0 };
+        this.data.levelStats[levelNum] = {
+          bestScore: Math.max(prev.bestScore, score),
+          stars: Math.max(prev.stars, stars),
+          fruits: fruitsCollected,
+          crystals: crystalsCollected
+        };
+        this.save();
+        return stars;
+      }
+
+      getTotalScore() {
+        return Object.values(this.data.levelStats).reduce((sum, s) => sum + (s.bestScore || 0), 0);
+      }
+    }
+
+    // ============================================================================
+    // 2. SOUND ENGINE (Web Audio API Procedural Synthesizer)
+    // ============================================================================
+    class SoundEngine {
+      constructor(storage) {
+        this.storage = storage;
+        this.ctx = null;
+        this.musicTimer = null;
+        this.musicStep = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, endFreq, duration, type = 'sine', gainVal = 0.14, delay = 0) {
+        if (!this.storage.data.settings.sfx) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      jump() {
+        this.playTone(230, 540, 0.17, 'triangle', 0.16);
+      }
+
+      bounce() {
+        this.playTone(190, 740, 0.28, 'sine', 0.2);
+      }
+
+      land() {
+        this.playTone(120, 48, 0.09, 'triangle', 0.12);
+      }
+
+      fruit() {
+        this.playTone(523.25, 659.25, 0.1, 'sine', 0.15, 0);
+        this.playTone(659.25, 783.99, 0.14, 'sine', 0.15, 0.08);
+      }
+
+      crystal() {
+        this.playTone(880, 1318.5, 0.12, 'triangle', 0.15, 0);
+        this.playTone(1174.66, 1760, 0.22, 'sine', 0.16, 0.08);
+      }
+
+      checkpoint() {
+        this.playTone(392, 523.25, 0.14, 'triangle', 0.15, 0);
+        this.playTone(523.25, 659.25, 0.14, 'triangle', 0.15, 0.11);
+        this.playTone(659.25, 783.99, 0.25, 'triangle', 0.16, 0.22);
+      }
+
+      crack() {
+        this.playTone(170, 65, 0.16, 'sawtooth', 0.14);
+      }
+
+      hurt() {
+        this.playTone(220, 75, 0.28, 'sawtooth', 0.2);
+      }
+
+      stomp() {
+        this.playTone(310, 140, 0.12, 'square', 0.14);
+        this.playTone(440, 660, 0.14, 'triangle', 0.14, 0.07);
+      }
+
+      win() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => {
+          this.playTone(n, n * 1.02, 0.22, 'triangle', 0.16, i * 0.11);
+        });
+      }
+
+      startMusic() {
+        if (this.musicTimer) return;
+        const scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 392.0, 329.63];
+        this.musicTimer = setInterval(() => {
+          if (!this.storage.data.settings.music || !this.ctx || this.ctx.state !== 'running') return;
+          const note = scale[this.musicStep % scale.length];
+          this.musicStep++;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(note, now);
+          gain.gain.setValueAtTime(0.025, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.58);
+        }, 620);
+      }
+    }
+
+    // ============================================================================
+    // 3. PROCEDURAL SPRITE BANK (Offscreen Canvas Textures & Icons)
+    // ============================================================================
+    class SpriteBank {
+      constructor() {
+        this.barkPattern = this.createBarkPattern();
+      }
+
+      createBarkPattern() {
+        const c = document.createElement('canvas');
+        c.width = 128;
+        c.height = 128;
+        const g = c.getContext('2d');
+        g.fillStyle = '#3b2013';
+        g.fillRect(0, 0, 128, 128);
+
+        // Vertical bark ridges
+        for (let i = 0; i < 18; i++) {
+          const x = (i * 19) % 128;
+          g.fillStyle = i % 2 === 0 ? '#2b160c' : '#4a2919';
+          g.fillRect(x, 0, 4 + (i % 3), 128);
+        }
+        // Subtle moss flecks
+        g.fillStyle = 'rgba(52, 140, 82, 0.22)';
+        g.beginPath();
+        g.ellipse(26, 40, 10, 18, 0.2, 0, Math.PI * 2);
+        g.ellipse(94, 96, 12, 16, -0.2, 0, Math.PI * 2);
+        g.fill();
+        return c;
+      }
+    }
+
+    // ============================================================================
+    // 4. LEVEL GENERATOR (25 Handcrafted & Procedurally Balanced Levels)
+    // ============================================================================
+    class LevelGenerator {
+      static getBiome(levelNum) {
+        if (levelNum <= 4) {
+          return {
+            name: 'Sunlit Roots',
+            skyTop: '#1d4ed8',
+            skyMid: '#38bdf8',
+            skyBot: '#fef08a',
+            sunColor: 'rgba(254, 240, 138, 0.45)',
+            foliage: '#2b9348',
+            weather: 'leaves',
+            wind: 0
+          };
+        } else if (levelNum <= 8) {
+          return {
+            name: 'Emerald Boughs',
+            skyTop: '#0f766e',
+            skyMid: '#34d399',
+            skyBot: '#d9f99d',
+            sunColor: 'rgba(253, 224, 71, 0.35)',
+            foliage: '#15803d',
+            weather: 'leaves',
+            wind: 18
+          };
+        } else if (levelNum <= 12) {
+          return {
+            name: 'Windy Canopy',
+            skyTop: '#1e3a8a',
+            skyMid: '#60a5fa',
+            skyBot: '#e0f2fe',
+            sunColor: 'rgba(255, 255, 255, 0.28)',
+            foliage: '#047857',
+            weather: 'wind',
+            wind: 58
+          };
+        } else if (levelNum <= 16) {
+          return {
+            name: 'Rainy Heights',
+            skyTop: '#1e293b',
+            skyMid: '#334155',
+            skyBot: '#64748b',
+            sunColor: 'rgba(148, 163, 184, 0.15)',
+            foliage: '#115e59',
+            weather: 'rain',
+            wind: -42
+          };
+        } else if (levelNum <= 20) {
+          return {
+            name: 'Misty Twilight',
+            skyTop: '#311042',
+            skyMid: '#7e22ce',
+            skyBot: '#f97316',
+            sunColor: 'rgba(251, 146, 60, 0.35)',
+            foliage: '#3f6212',
+            weather: 'mist',
+            wind: 35
+          };
+        } else if (levelNum <= 24) {
+          return {
+            name: 'Storm Peaks',
+            skyTop: '#090d16',
+            skyMid: '#1e1b4b',
+            skyBot: '#4338ca',
+            sunColor: 'rgba(129, 140, 248, 0.2)',
+            foliage: '#1e3a2f',
+            weather: 'storm',
+            wind: -72
+          };
+        } else {
+          return {
+            name: 'Golden Crown',
+            skyTop: '#451a03',
+            skyMid: '#b45309',
+            skyBot: '#fde047',
+            sunColor: 'rgba(254, 240, 138, 0.65)',
+            foliage: '#eab308',
+            weather: 'golden',
+            wind: 0
+          };
+        }
+      }
+
+      // Deterministic PRNG per level so every level has a consistent, fair, learnable layout
+      static mulberry32(seed) {
+        return function() {
+          let t = (seed += 0x6D2B79F5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      static build(levelNum) {
+        const rand = this.mulberry32(levelNum * 9973 + 1337);
+        const biome = this.getBiome(levelNum);
+        const isBossLevel = levelNum === 25;
+
+        const worldWidth = 960;
+        const steps = isBossLevel ? 14 : Math.min(34, 15 + Math.floor(levelNum * 0.72));
+        const verticalStep = 104;
+        const worldHeight = steps * verticalStep + 460;
+
+        const platforms = [];
+        const vines = [];
+        const collectibles = [];
+        const enemies = [];
+        const hazards = [];
+        const checkpoints = [];
+
+        // Base starting ground platform
+        const startY = worldHeight - 110;
+        platforms.push({
+          x: 110,
+          y: startY,
+          w: worldWidth - 220,
+          h: 34,
+          type: 'solid',
+          baseX: 110,
+          baseY: startY,
+          moveAxis: null,
+          moveRange: 0,
+          moveSpeed: 0,
+          phase: 0,
+          crumbleTimer: 0,
+          crumbling: false,
+          broken: false,
+          respawnTimer: 0
+        });
+
+        let prevX = worldWidth / 2 - 75;
+        let curY = startY;
+
+        for (let i = 1; i <= steps; i++) {
+          curY -= verticalStep;
+
+          // Choose horizontal position within reachable jump arc from prevX
+          const maxReachX = 245;
+          let nextX = prevX + (rand() * 2 - 1) * maxReachX;
+          nextX = Math.max(95, Math.min(worldWidth - 255, nextX));
+
+          // Ensure enough horizontal separation to keep jumps engaging
+          if (Math.abs(nextX - prevX) < 65) {
+            nextX = prevX < worldWidth / 2 ? prevX + 110 : prevX - 110;
+          }
+
+          // Determine platform type based on level progression
+          let platType = 'solid';
+          const roll = rand();
+          const difficulty = levelNum / 25;
+
+          if (!isBossLevel && i > 1 && i < steps) {
+            if (levelNum >= 3 && roll < 0.14 + difficulty * 0.16) {
+              platType = 'crumble';
+            } else if (levelNum >= 5 && roll < 0.30 + difficulty * 0.18) {
+              platType = 'moving';
+            } else if (levelNum >= 2 && roll < 0.38 + difficulty * 0.08) {
+              platType = 'bouncy';
+            }
+          }
+
+          const platW = platType === 'bouncy'
+            ? 92
+            : Math.max(108, 175 - levelNum * 2.1 + (rand() * 26 - 13));
+
+          const plat = {
+            x: nextX,
+            y: curY,
+            w: platW,
+            h: 22,
+            type: platType,
+            baseX: nextX,
+            baseY: curY,
+            moveAxis: platType === 'moving' ? (rand() > 0.35 ? 'x' : 'y') : null,
+            moveRange: platType === 'moving' ? (65 + rand() * 55) : 0,
+            moveSpeed: platType === 'moving' ? (1.4 + difficulty * 1.3) : 0,
+            phase: rand() * Math.PI * 2,
+            crumbleTimer: 0,
+            crumbling: false,
+            broken: false,
+            respawnTimer: 0
+          };
+          platforms.push(plat);
+
+          // Add secondary side branch for bonus exploration & safety
+          if (rand() < 0.45 && i < steps - 1) {
+            const sideX = nextX > worldWidth / 2
+              ? Math.max(95, nextX - 240 - rand() * 70)
+              : Math.min(worldWidth - 220, nextX + platW + 95 + rand() * 70);
+            const sideW = 105 + rand() * 35;
+            platforms.push({
+              x: sideX,
+              y: curY + (rand() * 26 - 13),
+              w: sideW,
+              h: 20,
+              type: 'solid',
+              baseX: sideX,
+              baseY: curY,
+              moveAxis: null,
+              moveRange: 0,
+              moveSpeed: 0,
+              phase: 0,
+              crumbleTimer: 0,
+              crumbling: false,
+              broken: false,
+              respawnTimer: 0
+            });
+
+            // Put a crystal or fruit on the side branch
+            collectibles.push({
+              x: sideX + sideW / 2,
+              y: curY - 26,
+              type: rand() > 0.45 ? 'crystal' : 'fruit',
+              collected: false,
+              bobPhase: rand() * Math.PI * 2
+            });
+          }
+
+          // Add climbable vines periodically
+          if (i % 4 === 0 && i < steps - 1) {
+            const vineX = Math.max(130, Math.min(worldWidth - 130, (prevX + nextX) / 2 + 50));
+            vines.push({
+              x: vineX,
+              y: curY - 120,
+              h: 195
+            });
+          }
+
+          // Checkpoints at 40% and 75% height
+          if (i === Math.floor(steps * 0.4) || i === Math.floor(steps * 0.75)) {
+            plat.type = 'solid';
+            plat.moveAxis = null;
+            checkpoints.push({
+              x: plat.x + plat.w / 2,
+              y: plat.y,
+              activated: false
+            });
+          }
+
+          // Collectibles along the main path
+          if (i % 2 === 1) {
+            collectibles.push({
+              x: plat.x + plat.w / 2,
+              y: plat.y - 26,
+              type: i % 4 === 1 ? 'fruit' : 'crystal',
+              collected: false,
+              bobPhase: rand() * Math.PI * 2
+            });
+          }
+
+          // Thorny brambles on wide solid platforms in higher levels
+          if (!isBossLevel && plat.type === 'solid' && plat.w > 145 && levelNum >= 4 && rand() < 0.22 + difficulty * 0.15) {
+            hazards.push({
+              type: 'thorns',
+              x: plat.x + plat.w * 0.35,
+              y: plat.y - 12,
+              w: 36,
+              h: 12
+            });
+          }
+
+          // Flying birds / owls
+          if (!isBossLevel && i > 2 && i < steps && rand() < 0.16 + difficulty * 0.22) {
+            const isSwooper = levelNum >= 9 && rand() < 0.42;
+            enemies.push({
+              type: isSwooper ? 'owl' : 'bird',
+              x: 160 + rand() * (worldWidth - 320),
+              y: curY - 38,
+              baseY: curY - 38,
+              vx: (rand() > 0.5 ? 1 : -1) * (85 + levelNum * 4.5),
+              minX: 110,
+              maxX: worldWidth - 110,
+              w: 38,
+              h: 26,
+              phase: rand() * Math.PI * 2,
+              alive: true
+            });
+          }
+
+          // Falling acorns spawner in mid/late levels
+          if (!isBossLevel && levelNum >= 7 && i % 6 === 0) {
+            hazards.push({
+              type: 'acorn_spawner',
+              x: plat.x + plat.w / 2,
+              y: curY - 220,
+              timer: rand() * 2.5,
+              interval: Math.max(1.8, 3.4 - difficulty * 1.2)
+            });
+          }
+
+          prevX = nextX;
+        }
+
+        // Summit Sanctuary Platform (Goal or Boss Arena)
+        const summitY = curY - 115;
+        const arenaW = isBossLevel ? worldWidth - 160 : 280;
+        const arenaX = (worldWidth - arenaW) / 2;
+
+        platforms.push({
+          x: arenaX,
+          y: summitY,
+          w: arenaW,
+          h: 32,
+          type: 'solid',
+          baseX: arenaX,
+          baseY: summitY,
+          moveAxis: null,
+          moveRange: 0,
+          moveSpeed: 0,
+          phase: 0,
+          crumbleTimer: 0,
+          crumbling: false,
+          broken: false,
+          respawnTimer: 0
+        });
+
+        // Final Goal Portal / Golden Crown
+        const goal = {
+          x: worldWidth / 2,
+          y: summitY - 46,
+          isCrown: isBossLevel,
+          unlocked: !isBossLevel
+        };
+
+        // Level 25 Final Guardian Boss
+        let boss = null;
+        if (isBossLevel) {
+          boss = {
+            x: worldWidth / 2,
+            y: summitY - 125,
+            baseY: summitY - 125,
+            w: 84,
+            h: 72,
+            vx: 165,
+            hp: 6,
+            maxHp: 6,
+            phase: 0,
+            hurtTimer: 0,
+            attackTimer: 2.2,
+            alive: true
+          };
+        }
+
+        return {
+          levelNum,
+          biome,
+          worldWidth,
+          worldHeight,
+          spawn: { x: worldWidth / 2, y: startY - 48 },
+          platforms,
+          vines,
+          collectibles,
+          enemies,
+          hazards,
+          checkpoints,
+          goal,
+          boss,
+          fallingAcorns: [],
+          bossProjectiles: []
+        };
+      }
+    }
+
+    // ============================================================================
+    // 5. MAIN GAME ENGINE
+    // ============================================================================
+    class TreeTopSurvivorGame {
+      constructor() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+
+        this.storage = new StorageManager();
+        this.sound = new SoundEngine(this.storage);
+        this.sprites = new SpriteBank();
+
+        this.state = 'MENU'; // MENU, PLAYING, PAUSED, LEVEL_END
+        this.currentLevelNum = this.storage.data.unlockedLevel || 1;
+        this.level = null;
+
+        // Input tracking
+        this.keys = {};
+        this.touchInput = { left: false, right: false, jump: false };
+        this.jumpPressedBuffer = 0;
+
+        // Player entity
+        this.player = this.createPlayer(480, 500);
+
+        // Camera & Visual Effects
+        this.camera = { x: 0, y: 0 };
+        this.shakeTimer = 0;
+        this.shakeMagnitude = 0;
+        this.lightningAlpha = 0;
+        this.particles = [];
+        this.weatherParticles = [];
+        this.menuBirds = [];
+        this.menuLeaves = [];
+
+        // Stats for active run
+        this.score = 0;
+        this.fruitsCollected = 0;
+        this.totalFruits = 0;
+        this.crystalsCollected = 0;
+        this.totalCrystals = 0;
+
+        this.lastTime = 0;
+        this.globalTime = 0;
+
+        this.initMenuAmbient();
+        this.bindEvents();
+        this.updateMenuUI();
+        this.resizeCanvas();
+
+        window.addEventListener('resize', () => this.resizeCanvas());
+        requestAnimationFrame((t) => this.loop(t));
+      }
+
+      createPlayer(x, y) {
+        return {
+          x,
+          y,
+          w: 28,
+          h: 42,
+          vx: 0,
+          vy: 0,
+          facing: 1,
+          grounded: false,
+          coyoteTimer: 0,
+          onPlatform: null,
+          climbing: false,
+          hp: 3,
+          maxHp: 3,
+          invulnTimer: 0,
+          animState: 'idle', // idle, run, jump, fall, land, climb, hurt, victory
+          animTimer: 0,
+          landSquash: 0,
+          respawnX: x,
+          respawnY: y
+        };
+      }
+
+      initMenuAmbient() {
+        for (let i = 0; i < 28; i++) {
+          this.menuLeaves.push({
+            x: Math.random() * 1400,
+            y: Math.random() * 900,
+            size: 5 + Math.random() * 7,
+            speedY: 18 + Math.random() * 28,
+            speedX: -12 + Math.random() * 24,
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 2.5,
+            color: ['#ffd166', '#80ed99', '#52b788', '#f4a261'][i % 4]
+          });
+        }
+        for (let i = 0; i < 6; i++) {
+          this.menuBirds.push({
+            x: Math.random() * 1400,
+            y: 90 + Math.random() * 280,
+            speed: 35 + Math.random() * 45,
+            wingPhase: Math.random() * Math.PI * 2,
+            scale: 0.65 + Math.random() * 0.55
+          });
+        }
+      }
+
+      resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        this.canvas.width = Math.floor(rect.width * dpr);
+        this.canvas.height = Math.floor(rect.height * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.viewWidth = rect.width;
+        this.viewHeight = rect.height;
+      }
+
+      // ==========================================================================
+      // UI & CONTROLS BINDING
+      // ==========================================================================
+      bindEvents() {
+        window.addEventListener('keydown', (e) => {
+          const code = e.code;
+          if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)) {
+            e.preventDefault();
+          }
+
+          if (!this.keys[code]) {
+            if (code === 'Space' || code === 'KeyW' || code === 'ArrowUp') {
+              this.jumpPressedBuffer = 0.14;
+            }
+            if (code === 'KeyP') {
+              if (this.state === 'PLAYING') this.setPaused(true);
+              else if (this.state === 'PAUSED') this.setPaused(false);
+            }
+            if (code === 'Escape') {
+              if (this.state === 'PLAYING' || this.state === 'PAUSED' || this.state === 'LEVEL_END') {
+                this.returnToMenu();
+              } else {
+                this.closeAllModals();
+              }
+            }
+          }
+          this.keys[code] = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+          this.keys[e.code] = false;
+          // Variable jump height cut
+          if ((e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') && this.player.vy < -180) {
+            this.player.vy *= 0.58;
+          }
+        });
+
+        // Menu buttons
+        document.getElementById('btn-play').addEventListener('click', () => {
+          this.sound.init();
+          this.sound.startMusic();
+          this.startLevel(this.storage.data.unlockedLevel || 1);
+        });
+
+        document.getElementById('btn-levels').addEventListener('click', () => {
+          this.sound.init();
+          this.renderLevelSelect();
+          this.openModal('screen-levels');
+        });
+
+        document.getElementById('btn-howto').addEventListener('click', () => {
+          this.sound.init();
+          this.openModal('screen-howto');
+        });
+
+        document.getElementById('btn-settings').addEventListener('click', () => {
+          this.sound.init();
+          this.refreshSettingsUI();
+          this.openModal('screen-settings');
+        });
+
+        document.getElementById('btn-credits').addEventListener('click', () => {
+          this.sound.init();
+          document.getElementById('credits-score').textContent = this.storage.getTotalScore();
+          this.openModal('screen-credits');
+        });
+
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => this.closeAllModals());
+        });
+
+        // Settings toggles
+        document.getElementById('toggle-sfx').addEventListener('click', () => {
+          this.storage.data.settings.sfx = !this.storage.data.settings.sfx;
+          this.storage.save();
+          this.refreshSettingsUI();
+          this.sound.fruit();
+        });
+
+        document.getElementById('toggle-music').addEventListener('click', () => {
+          this.storage.data.settings.music = !this.storage.data.settings.music;
+          this.storage.save();
+          this.refreshSettingsUI();
+          if (this.storage.data.settings.music) this.sound.startMusic();
+        });
+
+        document.getElementById('toggle-touch').addEventListener('click', () => {
+          const order = ['auto', 'on', 'off'];
+          const next = order[(order.indexOf(this.storage.data.settings.touch) + 1) % order.length];
+          this.storage.data.settings.touch = next;
+          this.storage.save();
+          this.refreshSettingsUI();
+          this.updateTouchControlsVisibility();
+        });
+
+        document.getElementById('btn-reset-ask').addEventListener('click', () => {
+          document.getElementById('reset-confirm-area').classList.remove('hidden');
+        });
+        document.getElementById('btn-reset-no').addEventListener('click', () => {
+          document.getElementById('reset-confirm-area').classList.add('hidden');
+        });
+        document.getElementById('btn-reset-yes').addEventListener('click', () => {
+          this.storage.reset();
+          document.getElementById('reset-confirm-area').classList.add('hidden');
+          this.updateMenuUI();
+          this.showBanner('Progress has been reset.');
+        });
+
+        // HUD & Pause buttons
+        document.getElementById('btn-hud-pause').addEventListener('click', () => this.setPaused(true));
+        document.getElementById('btn-resume').addEventListener('click', () => this.setPaused(false));
+        document.getElementById('btn-restart-level').addEventListener('click', () => {
+          this.setPaused(false);
+          this.startLevel(this.currentLevelNum);
+        });
+        document.getElementById('btn-pause-menu').addEventListener('click', () => this.returnToMenu());
+
+        // End screen buttons
+        document.getElementById('btn-next-level').addEventListener('click', () => {
+          if (this.currentLevelNum < 25) {
+            this.startLevel(this.currentLevelNum + 1);
+          } else {
+            this.returnToMenu();
+          }
+        });
+        document.getElementById('btn-retry-level').addEventListener('click', () => {
+          this.startLevel(this.currentLevelNum);
+        });
+        document.getElementById('btn-end-menu').addEventListener('click', () => this.returnToMenu());
+
+        // Mobile Touch Controls
+        const bindTouchBtn = (id, key) => {
+          const el = document.getElementById(id);
+          const start = (e) => {
+            e.preventDefault();
+            this.sound.init();
+            this.touchInput[key] = true;
+            if (key === 'jump') this.jumpPressedBuffer = 0.14;
+            el.classList.add('pressed');
+          };
+          const end = (e) => {
+            e.preventDefault();
+            this.touchInput[key] = false;
+            if (key === 'jump' && this.player.vy < -180) {
+              this.player.vy *= 0.58;
+            }
+            el.classList.remove('pressed');
+          };
+          el.addEventListener('touchstart', start, { passive: false });
+          el.addEventListener('touchend', end, { passive: false });
+          el.addEventListener('touchcancel', end, { passive: false });
+          el.addEventListener('mousedown', start);
+          el.addEventListener('mouseup', end);
+          el.addEventListener('mouseleave', end);
+        };
+
+        bindTouchBtn('touch-left', 'left');
+        bindTouchBtn('touch-right', 'right');
+        bindTouchBtn('touch-jump', 'jump');
+      }
+
+      openModal(id) {
+        this.closeAllModals();
+        document.getElementById('screen-menu').classList.add('hidden');
+        document.getElementById('screen-menu').classList.remove('active');
+        const target = document.getElementById(id);
+        target.classList.remove('hidden');
+        target.classList.add('active');
+      }
+
+      closeAllModals() {
+        ['screen-levels', 'screen-howto', 'screen-settings', 'screen-credits'].forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.add('hidden');
+          el.classList.remove('active');
+        });
+        if (this.state === 'MENU') {
+          const menu = document.getElementById('screen-menu');
+          menu.classList.remove('hidden');
+          menu.classList.add('active');
+        }
+      }
+
+      updateMenuUI() {
+        const unlocked = this.storage.data.unlockedLevel || 1;
+        document.getElementById('btn-play').textContent =
+          unlocked > 1 ? `▶ CONTINUE (LEVEL ${unlocked})` : '▶ PLAY GAME';
+        const legendEl = document.getElementById('legend-status');
+        legendEl.style.display = this.storage.data.isLegend ? 'inline-flex' : 'none';
+      }
+
+      refreshSettingsUI() {
+        const s = this.storage.data.settings;
+        const sfxBtn = document.getElementById('toggle-sfx');
+        sfxBtn.textContent = s.sfx ? 'ON' : 'OFF';
+        sfxBtn.classList.toggle('off', !s.sfx);
+
+        const musBtn = document.getElementById('toggle-music');
+        musBtn.textContent = s.music ? 'ON' : 'OFF';
+        musBtn.classList.toggle('off', !s.music);
+
+        const touchBtn = document.getElementById('toggle-touch');
+        touchBtn.textContent = s.touch.toUpperCase();
+        touchBtn.classList.toggle('off', s.touch === 'off');
+      }
+
+      updateTouchControlsVisibility() {
+        const setting = this.storage.data.settings.touch;
+        const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || this.viewWidth < 768;
+        const show = this.state === 'PLAYING' && (setting === 'on' || (setting === 'auto' && isTouchDevice));
+        document.getElementById('touch-controls').classList.toggle('hidden', !show);
+      }
+
+      renderLevelSelect() {
+        const grid = document.getElementById('level-grid');
+        grid.innerHTML = '';
+        const unlocked = this.storage.data.unlockedLevel || 1;
+
+        for (let i = 1; i <= 25; i++) {
+          const isUnlocked = i <= unlocked;
+          const biome = LevelGenerator.getBiome(i);
+          const stat = this.storage.data.levelStats[i];
+          const stars = stat ? '★'.repeat(stat.stars) + '☆'.repeat(3 - stat.stars) : '☆☆☆';
+
+          const tile = document.createElement('div');
+          tile.className = `lvl-tile ${isUnlocked ? '' : 'locked'} ${i === 25 ? 'boss-tile' : ''}`;
+          tile.innerHTML = `
+            <div class="lvl-num">${isUnlocked ? (i === 25 ? '👑 25' : i) : '🔒 ' + i}</div>
+            <div class="lvl-biome">${biome.name}</div>
+            <div class="lvl-stars">${isUnlocked ? stars : 'LOCKED'}</div>
+          `;
+          if (isUnlocked) {
+            tile.addEventListener('click', () => {
+              this.closeAllModals();
+              this.startLevel(i);
+            });
+          }
+          grid.appendChild(tile);
+        }
+      }
+
+      showBanner(text) {
+        const el = document.getElementById('banner-toast');
+        el.textContent = text;
+        el.classList.add('show');
+        clearTimeout(this.bannerTimer);
+        this.bannerTimer = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+
+      // ==========================================================================
+      // LEVEL LIFECYCLE
+      // ==========================================================================
+      startLevel(num) {
+        this.currentLevelNum = num;
+        this.level = LevelGenerator.build(num);
+        this.player = this.createPlayer(this.level.spawn.x, this.level.spawn.y);
+
+        this.score = 0;
+        this.fruitsCollected = 0;
+        this.crystalsCollected = 0;
+        this.totalFruits = this.level.collectibles.filter(c => c.type === 'fruit').length;
+        this.totalCrystals = this.level.collectibles.filter(c => c.type === 'crystal').length;
+        this.particles = [];
+        this.initWeatherParticles();
+
+        // Snap camera to player spawn
+        this.camera.x = this.player.x - this.viewWidth / 2;
+        this.camera.y = this.player.y - this.viewHeight * 0.68;
+
+        // UI state transitions
+        ['screen-menu', 'screen-levels', 'screen-howto', 'screen-settings', 'screen-credits', 'screen-pause', 'screen-end'].forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.add('hidden');
+          el.classList.remove('active');
+        });
+        document.getElementById('hud').classList.remove('hidden');
+        document.getElementById('boss-hud').classList.toggle('hidden', !this.level.boss);
+
+        this.state = 'PLAYING';
+        this.updateTouchControlsVisibility();
+        this.updateHUD();
+
+        const introMsg = num === 25
+          ? '👑 FINAL SUMMIT: Defeat the Canopy Guardian to claim the Golden Crown!'
+          : `Level ${num}: ${this.level.biome.name} — Climb to the Summit!`;
+        this.showBanner(introMsg);
+      }
+
+      initWeatherParticles() {
+        this.weatherParticles = [];
+        const weather = this.level.biome.weather;
+        const count = weather === 'rain' || weather === 'storm' ? 95 : 42;
+        for (let i = 0; i < count; i++) {
+          this.weatherParticles.push({
+            x: Math.random() * this.viewWidth,
+            y: Math.random() * this.viewHeight,
+            size: 2 + Math.random() * 5,
+            speedY: weather === 'rain' || weather === 'storm' ? 460 + Math.random() * 220 : 25 + Math.random() * 45,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      setPaused(paused) {
+        if (paused && this.state === 'PLAYING') {
+          this.state = 'PAUSED';
+          const p = document.getElementById('screen-pause');
+          p.classList.remove('hidden');
+          p.classList.add('active');
+          this.updateTouchControlsVisibility();
+        } else if (!paused && this.state === 'PAUSED') {
+          this.state = 'PLAYING';
+          const p = document.getElementById('screen-pause');
+          p.classList.add('hidden');
+          p.classList.remove('active');
+          this.updateTouchControlsVisibility();
+        }
+      }
+
+      returnToMenu() {
+        this.state = 'MENU';
+        ['screen-pause', 'screen-end', 'screen-levels', 'screen-howto', 'screen-settings', 'screen-credits'].forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.add('hidden');
+          el.classList.remove('active');
+        });
+        document.getElementById('hud').classList.add('hidden');
+        document.getElementById('boss-hud').classList.add('hidden');
+        document.getElementById('touch-controls').classList.add('hidden');
+
+        const menu = document.getElementById('screen-menu');
+        menu.classList.remove('hidden');
+        menu.classList.add('active');
+        this.updateMenuUI();
+      }
+
+      completeLevel(won) {
+        this.state = 'LEVEL_END';
+        this.updateTouchControlsVisibility();
+        document.getElementById('boss-hud').classList.add('hidden');
+
+        const endEl = document.getElementById('screen-end');
+        endEl.classList.remove('hidden');
+        endEl.classList.add('active');
+
+        const badge = document.getElementById('end-badge');
+        const title = document.getElementById('end-title');
+        const desc = document.getElementById('end-desc');
+        const nextBtn = document.getElementById('btn-next-level');
+
+        document.getElementById('end-fruits').textContent = `${this.fruitsCollected}/${this.totalFruits}`;
+        document.getElementById('end-crystals').textContent = `${this.crystalsCollected}/${this.totalCrystals}`;
+        document.getElementById('end-score').textContent = this.score;
+
+        if (won) {
+          this.player.animState = 'victory';
+          this.sound.win();
+          const stars = this.storage.recordLevelWin(
+            this.currentLevelNum,
+            this.score,
+            this.fruitsCollected,
+            this.totalFruits,
+            this.crystalsCollected,
+            this.totalCrystals
+          );
+
+          if (this.currentLevelNum === 25) {
+            badge.textContent = '👑 ULTIMATE VICTORY • ' + '★'.repeat(stars);
+            title.textContent = 'TREE TOP LEGEND!';
+            desc.textContent = 'You defeated the Ancient Canopy Guardian and claimed the Golden Crown at the top of the Great Tree!';
+            nextBtn.textContent = '👑 CELEBRATE IN MENU';
+          } else {
+            badge.textContent = `LEVEL ${this.currentLevelNum} CLEARED • ${'★'.repeat(stars)}`;
+            title.textContent = 'CANOPY ASCENDED!';
+            desc.textContent = `Great climbing! Level ${this.currentLevelNum + 1} (${LevelGenerator.getBiome(this.currentLevelNum + 1).name}) is unlocked.`;
+            nextBtn.textContent = `▶ LEVEL ${this.currentLevelNum + 1}`;
+          }
+          nextBtn.style.display = 'block';
+        } else {
+          this.sound.hurt();
+          badge.textContent = 'FALLEN FROM THE CANOPY';
+          title.textContent = 'TRY AGAIN, CLIMBER!';
+          desc.textContent = 'The ancient tree tests every adventurer. Watch unstable branches and time your jumps!';
+          nextBtn.style.display = 'none';
+        }
+      }
+
+      updateHUD() {
+        document.getElementById('hud-level').textContent = `🌲 Lv ${this.currentLevelNum}/25`;
+        document.getElementById('hud-hearts').textContent =
+          '❤️'.repeat(Math.max(0, this.player.hp)) + '🖤'.repeat(Math.max(0, this.player.maxHp - this.player.hp));
+        document.getElementById('hud-fruits').textContent = `🍑 ${this.fruitsCollected}/${this.totalFruits}`;
+        document.getElementById('hud-crystals').textContent = `💎 ${this.crystalsCollected}/${this.totalCrystals}`;
+        document.getElementById('hud-score').textContent = `⭐ ${this.score}`;
+
+        const totalClimb = Math.max(1, this.level.spawn.y - this.level.goal.y);
+        const currentClimb = Math.max(0, Math.min(totalClimb, this.level.spawn.y - this.player.y));
+        const pct = Math.round((currentClimb / totalClimb) * 100);
+        document.getElementById('altitude-fill').style.width = `${pct}%`;
+
+        if (this.level.boss && this.level.boss.alive) {
+          const bossPct = Math.max(0, (this.level.boss.hp / this.level.boss.maxHp) * 100);
+          document.getElementById('boss-hp-fill').style.width = `${bossPct}%`;
+        }
+      }
+
+      // ==========================================================================
+      // GAMEPLAY PHYSICS & SIMULATION
+      // ==========================================================================
+      loop(timestamp) {
+        const rawDt = (timestamp - this.lastTime) / 1000;
+        this.lastTime = timestamp;
+        const dt = Math.min(rawDt || 0.016, 0.033); // Clamped timestep for rock-solid physics
+        this.globalTime += dt;
+
+        if (this.state === 'MENU') {
+          this.updateMenuAmbient(dt);
+          this.renderMenuBackground();
+        } else if (this.state === 'PLAYING') {
+          this.updateGame(dt);
+          this.renderGame();
+        } else if (this.state === 'PAUSED' || this.state === 'LEVEL_END') {
+          this.renderGame();
+        }
+
+        requestAnimationFrame((t) => this.loop(t));
+      }
+
+      updateMenuAmbient(dt) {
+        for (const leaf of this.menuLeaves) {
+          leaf.y += leaf.speedY * dt;
+          leaf.x += (leaf.speedX + Math.sin(this.globalTime * 1.5 + leaf.y * 0.01) * 18) * dt;
+          leaf.rot += leaf.rotSpeed * dt;
+          if (leaf.y > this.viewHeight + 20) {
+            leaf.y = -20;
+            leaf.x = Math.random() * this.viewWidth;
+          }
+        }
+        for (const bird of this.menuBirds) {
+          bird.x += bird.speed * dt;
+          bird.wingPhase += dt * 7.5;
+          if (bird.x > this.viewWidth + 80) {
+            bird.x = -80;
+            bird.y = 70 + Math.random() * (this.viewHeight * 0.45);
+          }
+        }
+      }
+
+      spawnParticles(x, y, color, count = 8, speed = 130) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const mag = (0.3 + Math.random() * 0.7) * speed;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * mag,
+            vy: Math.sin(angle) * mag - 40,
+            life: 0.35 + Math.random() * 0.35,
+            maxLife: 0.7,
+            size: 3 + Math.random() * 4,
+            color
+          });
+        }
+      }
+
+      damagePlayer(knockbackX = 0) {
+        const p = this.player;
+        if (p.invulnTimer > 0) return;
+
+        p.hp -= 1;
+        p.invulnTimer = 1.35;
+        p.animState = 'hurt';
+        p.vy = -340;
+        p.vx = knockbackX || (-p.facing * 220);
+        this.shakeTimer = 0.25;
+        this.shakeMagnitude = 7;
+        this.sound.hurt();
+        this.spawnParticles(p.x + p.w / 2, p.y + p.h / 2, '#ef476f', 14, 180);
+        this.updateHUD();
+
+        if (p.hp <= 0) {
+          this.completeLevel(false);
+        }
+      }
+
+      updateGame(dt) {
+        const lvl = this.level;
+        const p = this.player;
+
+        if (this.jumpPressedBuffer > 0) this.jumpPressedBuffer -= dt;
+        if (p.invulnTimer > 0) p.invulnTimer -= dt;
+        if (p.landSquash > 0) p.landSquash = Math.max(0, p.landSquash - dt * 4.5);
+        if (this.shakeTimer > 0) this.shakeTimer -= dt;
+
+        // Storm lightning flash
+        if (lvl.biome.weather === 'storm') {
+          if (Math.random() < 0.0035) {
+            this.lightningAlpha = 0.45;
+          }
+          if (this.lightningAlpha > 0) {
+            this.lightningAlpha = Math.max(0, this.lightningAlpha - dt * 1.8);
+          }
+        }
+
+        // 1. Update Moving & Crumbling Platforms
+        for (const plat of lvl.platforms) {
+          plat.prevX = plat.x;
+          plat.prevY = plat.y;
+
+          if (plat.type === 'moving' && plat.moveAxis) {
+            plat.phase += plat.moveSpeed * dt;
+            if (plat.moveAxis === 'x') {
+              plat.x = plat.baseX + Math.sin(plat.phase) * plat.moveRange;
+            } else {
+              plat.y = plat.baseY + Math.sin(plat.phase) * plat.moveRange;
+            }
+          }
+
+          if (plat.type === 'crumble') {
+            if (plat.crumbling && !plat.broken) {
+              plat.crumbleTimer -= dt;
+              if (plat.crumbleTimer <= 0) {
+                plat.broken = true;
+                plat.crumbling = false;
+                plat.respawnTimer = 3.4;
+                this.sound.crack();
+                this.spawnParticles(plat.x + plat.w / 2, plat.y + 10, '#8d6e63', 12, 140);
+              }
+            } else if (plat.broken) {
+              plat.respawnTimer -= dt;
+              if (plat.respawnTimer <= 0) {
+                plat.broken = false;
+              }
+            }
+          }
+        }
+
+        // Carry player on moving platform
+        if (p.grounded && p.onPlatform && !p.onPlatform.broken) {
+          const dx = p.onPlatform.x - (p.onPlatform.prevX ?? p.onPlatform.x);
+          const dy = p.onPlatform.y - (p.onPlatform.prevY ?? p.onPlatform.y);
+          p.x += dx;
+          p.y += dy;
+        }
+
+        // 2. Player Controls & Physics
+        const moveLeft = this.keys['KeyA'] || this.keys['ArrowLeft'] || this.touchInput.left;
+        const moveRight = this.keys['KeyD'] || this.keys['ArrowRight'] || this.touchInput.right;
+        const holdUp = this.keys['KeyW'] || this.keys['ArrowUp'] || this.keys['Space'] || this.touchInput.jump;
+
+        const accel = p.grounded ? 1950 : 1350;
+        const maxSpeed = 275;
+        const friction = p.grounded ? 0.80 : 0.91;
+
+        if (moveLeft) {
+          p.vx -= accel * dt;
+          p.facing = -1;
+        } else if (moveRight) {
+          p.vx += accel * dt;
+          p.facing = 1;
+        } else {
+          p.vx *= Math.pow(friction, dt * 60);
+          if (Math.abs(p.vx) < 8) p.vx = 0;
+        }
+
+        // Subtle wind influence when airborne
+        if (!p.grounded && lvl.biome.wind !== 0) {
+          p.vx += lvl.biome.wind * 0.85 * dt;
+        }
+
+        p.vx = Math.max(-maxSpeed, Math.min(maxSpeed, p.vx));
+
+        // Vine climbing check
+        let nearVine = false;
+        for (const vine of lvl.vines) {
+          if (
+            Math.abs((p.x + p.w / 2) - vine.x) < 20 &&
+            p.y + p.h > vine.y &&
+            p.y < vine.y + vine.h
+          ) {
+            nearVine = true;
+            break;
+          }
+        }
+
+        if (nearVine && holdUp) {
+          p.climbing = true;
+          p.grounded = false;
+          p.vy = -210;
+        } else {
+          p.climbing = false;
+        }
+
+        // Coyote time
+        if (p.grounded) {
+          p.coyoteTimer = 0.11;
+        } else {
+          p.coyoteTimer = Math.max(0, p.coyoteTimer - dt);
+        }
+
+        // Execute Jump
+        if (this.jumpPressedBuffer > 0 && (p.coyoteTimer > 0 || p.climbing)) {
+          p.vy = -565;
+          p.grounded = false;
+          p.coyoteTimer = 0;
+          p.climbing = false;
+          p.onPlatform = null;
+          this.jumpPressedBuffer = 0;
+          this.sound.jump();
+          this.spawnParticles(p.x + p.w / 2, p.y + p.h, '#d8f3dc', 6, 85);
+        }
+
+        // Gravity
+        if (!p.climbing) {
+          const gravity = 1380;
+          p.vy += gravity * dt;
+          p.vy = Math.min(p.vy, 820);
+        }
+
+        // Horizontal movement & tree trunk wall bounds
+        p.x += p.vx * dt;
+        const leftWall = 85;
+        const rightWall = lvl.worldWidth - 85 - p.w;
+        if (p.x < leftWall) {
+          p.x = leftWall;
+          p.vx = 0;
+        } else if (p.x > rightWall) {
+          p.x = rightWall;
+          p.vx = 0;
+        }
+
+        // Vertical movement & One-Way Platform Landing Collision
+        const prevBottom = p.y + p.h;
+        p.y += p.vy * dt;
+        const wasGrounded = p.grounded;
+        p.grounded = false;
+        p.onPlatform = null;
+
+        if (p.vy >= 0) {
+          for (const plat of lvl.platforms) {
+            if (plat.broken) continue;
+            const withinX = p.x + p.w - 4 > plat.x && p.x + 4 < plat.x + plat.w;
+            const crossedTop = prevBottom <= plat.y + 10 && p.y + p.h >= plat.y;
+
+            if (withinX && crossedTop) {
+              p.y = plat.y - p.h;
+
+              if (plat.type === 'bouncy') {
+                p.vy = -820;
+                p.grounded = false;
+                this.sound.bounce();
+                this.spawnParticles(p.x + p.w / 2, plat.y, '#ffd166', 12, 160);
+              } else {
+                p.vy = 0;
+                p.grounded = true;
+                p.onPlatform = plat;
+                if (!wasGrounded) {
+                  p.landSquash = 1;
+                  this.sound.land();
+                  this.spawnParticles(p.x + p.w / 2, plat.y, '#a3b18a', 5, 65);
+                }
+                if (plat.type === 'crumble' && !plat.crumbling) {
+                  plat.crumbling = true;
+                  plat.crumbleTimer = 0.68;
+                }
+              }
+              break;
+            }
+          }
+        }
+
+        // Update Player Animation State
+        p.animTimer += dt;
+        if (p.invulnTimer > 1.0) {
+          p.animState = 'hurt';
+        } else if (p.climbing) {
+          p.animState = 'climb';
+        } else if (!p.grounded) {
+          p.animState = p.vy < 0 ? 'jump' : 'fall';
+        } else if (p.landSquash > 0.45) {
+          p.animState = 'land';
+        } else if (Math.abs(p.vx) > 25) {
+          p.animState = 'run';
+        } else {
+          p.animState = 'idle';
+        }
+
+        // Fall below camera / abyss respawn
+        if (p.y > lvl.worldHeight + 120) {
+          p.hp -= 1;
+          this.sound.hurt();
+          this.updateHUD();
+          if (p.hp <= 0) {
+            this.completeLevel(false);
+            return;
+          }
+          p.x = p.respawnX;
+          p.y = p.respawnY - 20;
+          p.vx = 0;
+          p.vy = 0;
+          p.invulnTimer = 1.5;
+          this.showBanner('Respawned at last Checkpoint!');
+        }
+
+        // 3. Checkpoints
+        for (const cp of lvl.checkpoints) {
+          if (!cp.activated && Math.abs((p.x + p.w / 2) - cp.x) < 36 && Math.abs((p.y + p.h) - cp.y) < 48) {
+            cp.activated = true;
+            p.respawnX = cp.x - p.w / 2;
+            p.respawnY = cp.y - p.h;
+            this.score += 150;
+            this.sound.checkpoint();
+            this.spawnParticles(cp.x, cp.y - 24, '#ffd166', 16, 150);
+            this.showBanner('🏮 Checkpoint Lantern Lit!');
+            this.updateHUD();
+          }
+        }
+
+        // 4. Collectibles (Golden Fruits & Magical Crystals)
+        for (const item of lvl.collectibles) {
+          if (item.collected) continue;
+          item.bobPhase += dt * 3.5;
+          const dist = Math.hypot((p.x + p.w / 2) - item.x, (p.y + p.h / 2) - item.y);
+          if (dist < 30) {
+            item.collected = true;
+            if (item.type === 'fruit') {
+              this.fruitsCollected++;
+              this.score += 100;
+              if (p.hp < p.maxHp) p.hp++;
+              this.sound.fruit();
+              this.spawnParticles(item.x, item.y, '#ffb703', 12, 130);
+            } else {
+              this.crystalsCollected++;
+              this.score += 250;
+              this.sound.crystal();
+              this.spawnParticles(item.x, item.y, '#4cc9f0', 14, 150);
+            }
+            this.updateHUD();
+          }
+        }
+
+        // 5. Flying Enemies (Birds & Swooping Owls)
+        for (const enemy of lvl.enemies) {
+          if (!enemy.alive) continue;
+          enemy.phase += dt * 6;
+          enemy.x += enemy.vx * dt;
+          if (enemy.x < enemy.minX || enemy.x > enemy.maxX) {
+            enemy.vx *= -1;
+          }
+          enemy.y = enemy.baseY + Math.sin(enemy.phase * 0.6) * (enemy.type === 'owl' ? 28 : 10);
+
+          // AABB check with player
+          const ex = enemy.x - enemy.w / 2;
+          const ey = enemy.y - enemy.h / 2;
+          if (p.x < ex + enemy.w && p.x + p.w > ex && p.y < ey + enemy.h && p.y + p.h > ey) {
+            // Stomp from above defeats the bird!
+            if (p.vy > 0 && p.y + p.h - p.vy * dt <= ey + 14) {
+              enemy.alive = false;
+              p.vy = -460;
+              this.score += 200;
+              this.sound.stomp();
+              this.spawnParticles(enemy.x, enemy.y, '#ffd166', 14, 160);
+              this.updateHUD();
+            } else {
+              this.damagePlayer(p.x < enemy.x ? -240 : 240);
+            }
+          }
+        }
+
+        // 6. Hazards (Thorns & Falling Acorns)
+        for (const haz of lvl.hazards) {
+          if (haz.type === 'thorns') {
+            if (p.x + p.w - 4 > haz.x && p.x + 4 < haz.x + haz.w && p.y + p.h > haz.y && p.y < haz.y + haz.h) {
+              this.damagePlayer(-p.facing * 200);
+            }
+          } else if (haz.type === 'acorn_spawner') {
+            haz.timer -= dt;
+            if (haz.timer <= 0 && Math.abs(p.y - haz.y) < 520) {
+              haz.timer = haz.interval;
+              lvl.fallingAcorns.push({ x: haz.x, y: haz.y, vy: 120, r: 9 });
+            }
+          }
+        }
+
+        for (let i = lvl.fallingAcorns.length - 1; i >= 0; i--) {
+          const ac = lvl.fallingAcorns[i];
+          ac.vy += 680 * dt;
+          ac.y += ac.vy * dt;
+          if (Math.hypot((p.x + p.w / 2) - ac.x, (p.y + p.h / 2) - ac.y) < 20) {
+            this.damagePlayer(0);
+            lvl.fallingAcorns.splice(i, 1);
+            continue;
+          }
+          if (ac.y > lvl.worldHeight + 60) {
+            lvl.fallingAcorns.splice(i, 1);
+          }
+        }
+
+        // 7. Level 25 Final Guardian Boss
+        if (lvl.boss && lvl.boss.alive) {
+          const boss = lvl.boss;
+          boss.phase += dt * 3;
+          if (boss.hurtTimer > 0) boss.hurtTimer -= dt;
+
+          boss.x += boss.vx * dt;
+          if (boss.x < 170 || boss.x > lvl.worldWidth - 170) {
+            boss.vx *= -1;
+          }
+          boss.y = boss.baseY + Math.sin(boss.phase) * 32;
+
+          // Boss shoots golden energy acorns when player reaches summit
+          if (Math.abs(p.y - boss.y) < 420) {
+            boss.attackTimer -= dt;
+            if (boss.attackTimer <= 0) {
+              boss.attackTimer = 1.9;
+              const angle = Math.atan2((p.y + p.h / 2) - boss.y, (p.x + p.w / 2) - boss.x);
+              lvl.bossProjectiles.push({
+                x: boss.x,
+                y: boss.y + 18,
+                vx: Math.cos(angle) * 240,
+                vy: Math.sin(angle) * 240,
+                r: 10
+              });
+            }
+          }
+
+          // Boss projectiles
+          for (let i = lvl.bossProjectiles.length - 1; i >= 0; i--) {
+            const bp = lvl.bossProjectiles[i];
+            bp.x += bp.vx * dt;
+            bp.y += bp.vy * dt;
+            if (Math.hypot((p.x + p.w / 2) - bp.x, (p.y + p.h / 2) - bp.y) < 20) {
+              this.damagePlayer(bp.vx > 0 ? 220 : -220);
+              lvl.bossProjectiles.splice(i, 1);
+              continue;
+            }
+            if (bp.y > lvl.worldHeight || bp.x < 40 || bp.x > lvl.worldWidth - 40) {
+              lvl.bossProjectiles.splice(i, 1);
+            }
+          }
+
+          // Player vs Boss collision (Stomp head to deal damage)
+          const bx = boss.x - boss.w / 2;
+          const by = boss.y - boss.h / 2;
+          if (p.x < bx + boss.w && p.x + p.w > bx && p.y < by + boss.h && p.y + p.h > by) {
+            if (p.vy > 0 && p.y + p.h - p.vy * dt <= by + 24 && boss.hurtTimer <= 0) {
+              boss.hp -= 1;
+              boss.hurtTimer = 0.65;
+              p.vy = -540;
+              this.score += 500;
+              this.shakeTimer = 0.3;
+              this.shakeMagnitude = 9;
+              this.sound.stomp();
+              this.spawnParticles(boss.x, boss.y, '#ffd166', 22, 220);
+              this.updateHUD();
+
+              if (boss.hp <= 0) {
+                boss.alive = false;
+                lvl.goal.unlocked = true;
+                lvl.bossProjectiles = [];
+                this.score += 2000;
+                this.sound.win();
+                this.spawnParticles(boss.x, boss.y, '#fde047', 40, 260);
+                this.showBanner('👑 Guardian Defeated! Claim the Golden Crown!');
+              }
+            } else if (boss.hurtTimer <= 0) {
+              this.damagePlayer(p.x < boss.x ? -280 : 280);
+            }
+          }
+        }
+
+        // 8. Goal / Golden Crown Check
+        if (lvl.goal.unlocked) {
+          const distGoal = Math.hypot((p.x + p.w / 2) - lvl.goal.x, (p.y + p.h / 2) - lvl.goal.y);
+          if (distGoal < 42) {
+            this.score += 500 + p.hp * 150;
+            this.completeLevel(true);
+            return;
+          }
+        }
+
+        // 9. Particles & Weather Update
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const pt = this.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 260 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) this.particles.splice(i, 1);
+        }
+
+        for (const wp of this.weatherParticles) {
+          wp.y += wp.speedY * dt;
+          wp.x += (lvl.biome.wind * 1.4 + Math.sin(this.globalTime * 2 + wp.phase) * 22) * dt;
+          if (wp.y > this.viewHeight) {
+            wp.y = -15;
+            wp.x = Math.random() * this.viewWidth;
+          }
+          if (wp.x < 0) wp.x += this.viewWidth;
+          if (wp.x > this.viewWidth) wp.x -= this.viewWidth;
+        }
+
+        // 10. Smooth Camera Tracking
+        const targetCamX = p.x + p.w / 2 - this.viewWidth / 2;
+        const targetCamY = p.y + p.h / 2 - this.viewHeight * 0.62;
+        this.camera.x += (targetCamX - this.camera.x) * Math.min(1, dt * 8);
+        this.camera.y += (targetCamY - this.camera.y) * Math.min(1, dt * 7);
+
+        // Clamp horizontal camera cleanly
+        if (lvl.worldWidth <= this.viewWidth) {
+          this.camera.x = (lvl.worldWidth - this.viewWidth) / 2;
+        } else {
+          this.camera.x = Math.max(0, Math.min(lvl.worldWidth - this.viewWidth, this.camera.x));
+        }
+      }
+
+      // ==========================================================================
+      // RENDERING PIPELINE
+      // ==========================================================================
+      renderMenuBackground() {
+        const ctx = this.ctx;
+        const w = this.viewWidth;
+        const h = this.viewHeight;
+
+        // Sunrise Sky Gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#0f2942');
+        grad.addColorStop(0.45, '#2b6cb0');
+        grad.addColorStop(0.78, '#f6ad55');
+        grad.addColorStop(1, '#fefcbf');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Glowing Sunrise Orb
+        const sunX = w * 0.5;
+        const sunY = h * 0.58;
+        const sunGrad = ctx.createRadialGradient(sunX, sunY, 15, sunX, sunY, Math.max(w, h) * 0.45);
+        sunGrad.addColorStop(0, 'rgba(255, 250, 205, 0.9)');
+        sunGrad.addColorStop(0.35, 'rgba(251, 191, 36, 0.35)');
+        sunGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = sunGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Distant Misty Hills
+        ctx.fillStyle = 'rgba(20, 54, 42, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let x = 0; x <= w + 60; x += 60) {
+          ctx.lineTo(x, h * 0.72 + Math.sin(x * 0.006) * 35);
+        }
+        ctx.lineTo(w, h);
+        ctx.fill();
+
+        // Giant Ancient Tree Silhouette in Center
+        const trunkW = Math.min(260, w * 0.28);
+        ctx.fillStyle = '#1e100a';
+        ctx.beginPath();
+        ctx.moveTo(w / 2 - trunkW * 0.75, h);
+        ctx.quadraticCurveTo(w / 2 - trunkW * 0.4, h * 0.5, w / 2 - trunkW * 0.48, 0);
+        ctx.lineTo(w / 2 + trunkW * 0.48, 0);
+        ctx.quadraticCurveTo(w / 2 + trunkW * 0.4, h * 0.5, w / 2 + trunkW * 0.75, h);
+        ctx.fill();
+
+        // Spreading Mega-Branches
+        ctx.strokeStyle = '#1e100a';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 26;
+        ctx.beginPath();
+        ctx.moveTo(w / 2 - trunkW * 0.3, h * 0.42);
+        ctx.quadraticCurveTo(w * 0.25, h * 0.36, w * 0.08, h * 0.24);
+        ctx.moveTo(w / 2 + trunkW * 0.3, h * 0.34);
+        ctx.quadraticCurveTo(w * 0.75, h * 0.28, w * 0.92, h * 0.16);
+        ctx.stroke();
+
+        // Lush Canopy Foliage Clusters
+        const clusters = [
+          [w * 0.15, h * 0.18, 120],
+          [w * 0.35, h * 0.08, 150],
+          [w * 0.5, h * 0.04, 175],
+          [w * 0.68, h * 0.09, 145],
+          [w * 0.86, h * 0.15, 125]
+        ];
+        ctx.fillStyle = '#143627';
+        for (const [cx, cy, r] of clusters) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Flying Birds
+        ctx.strokeStyle = '#1e100a';
+        ctx.lineWidth = 2.4;
+        for (const b of this.menuBirds) {
+          const flap = Math.sin(b.wingPhase) * 8 * b.scale;
+          ctx.beginPath();
+          ctx.moveTo(b.x - 12 * b.scale, b.y + flap);
+          ctx.quadraticCurveTo(b.x - 5 * b.scale, b.y - 6 * b.scale, b.x, b.y);
+          ctx.quadraticCurveTo(b.x + 5 * b.scale, b.y - 6 * b.scale, b.x + 12 * b.scale, b.y + flap);
+          ctx.stroke();
+        }
+
+        // Drifting Leaves
+        for (const leaf of this.menuLeaves) {
+          ctx.save();
+          ctx.translate(leaf.x, leaf.y);
+          ctx.rotate(leaf.rot);
+          ctx.fillStyle = leaf.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, leaf.size, leaf.size * 0.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      renderGame() {
+        const ctx = this.ctx;
+        const lvl = this.level;
+        const biome = lvl.biome;
+        const w = this.viewWidth;
+        const h = this.viewHeight;
+
+        // 1. Dynamic Biome Sky Background
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, biome.skyTop);
+        sky.addColorStop(0.55, biome.skyMid);
+        sky.addColorStop(1, biome.skyBot);
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // Sun / Moon Light Halo
+        const halo = ctx.createRadialGradient(w * 0.5, h * 0.28, 20, w * 0.5, h * 0.28, w * 0.55);
+        halo.addColorStop(0, biome.sunColor);
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, w, h);
+
+        // Parallax Distant Canopy Silhouettes
+        const paraY = -(this.camera.y * 0.12) % 300;
+        ctx.fillStyle = 'rgba(10, 28, 20, 0.24)';
+        for (let i = -1; i < 4; i++) {
+          const yPos = paraY + i * 300;
+          ctx.beginPath();
+          ctx.arc(w * 0.12, yPos + 120, 140, 0, Math.PI * 2);
+          ctx.arc(w * 0.88, yPos + 220, 160, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Apply Camera + Screen Shake
+        ctx.save();
+        let shakeX = 0;
+        let shakeY = 0;
+        if (this.shakeTimer > 0) {
+          shakeX = (Math.random() - 0.5) * this.shakeMagnitude * 2;
+          shakeY = (Math.random() - 0.5) * this.shakeMagnitude * 2;
+        }
+        ctx.translate(-this.camera.x + shakeX, -this.camera.y + shakeY);
+
+        // 2. Giant Ancient Tree Trunk Backdrop & Outer Bark Walls
+        const pattern = ctx.createPattern(this.sprites.barkPattern, 'repeat');
+        ctx.fillStyle = 'rgba(34, 18, 11, 0.72)';
+        ctx.fillRect(85, -400, lvl.worldWidth - 170, lvl.worldHeight + 600);
+
+        // Left & Right Structural Trunk Borders
+        ctx.fillStyle = pattern || '#2c1810';
+        ctx.fillRect(-120, -400, 205, lvl.worldHeight + 600);
+        ctx.fillRect(lvl.worldWidth - 85, -400, 205, lvl.worldHeight + 600);
+
+        // Inner Bark Rim Highlights
+        ctx.fillStyle = '#5c3422';
+        ctx.fillRect(80, -400, 6, lvl.worldHeight + 600);
+        ctx.fillRect(lvl.worldWidth - 86, -400, 6, lvl.worldHeight + 600);
+
+        // 3. Climbable Vines
+        for (const vine of lvl.vines) {
+          ctx.strokeStyle = '#40916c';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          for (let vy = 0; vy <= vine.h; vy += 16) {
+            const wave = Math.sin(this.globalTime * 2.5 + vy * 0.05) * 3;
+            if (vy === 0) ctx.moveTo(vine.x + wave, vine.y + vy);
+            else ctx.lineTo(vine.x + wave, vine.y + vy);
+          }
+          ctx.stroke();
+
+          // Vine leaves
+          ctx.fillStyle = '#74c69d';
+          for (let vy = 16; vy < vine.h; vy += 32) {
+            ctx.beginPath();
+            ctx.ellipse(vine.x + 6, vine.y + vy, 7, 3.5, 0.4, 0, Math.PI * 2);
+            ctx.ellipse(vine.x - 6, vine.y + vy + 14, 7, 3.5, -0.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 4. Branch Platforms
+        for (const plat of lvl.platforms) {
+          if (plat.broken) continue;
+          if (plat.y < this.camera.y - 80 || plat.y > this.camera.y + h + 80) continue;
+
+          ctx.save();
+          if (plat.crumbling) {
+            ctx.translate((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 3);
+          }
+
+          if (plat.type === 'bouncy') {
+            // Bouncy Mushroom Cap
+            ctx.fillStyle = '#fde68a';
+            ctx.fillRect(plat.x + plat.w * 0.36, plat.y + 8, plat.w * 0.28, 14);
+            ctx.fillStyle = '#e11d48';
+            ctx.beginPath();
+            ctx.ellipse(plat.x + plat.w / 2, plat.y + 8, plat.w / 2, 12, 0, Math.PI, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(plat.x + plat.w * 0.3, plat.y + 3, 3.5, 0, Math.PI * 2);
+            ctx.arc(plat.x + plat.w * 0.55, plat.y + 1, 4, 0, Math.PI * 2);
+            ctx.arc(plat.x + plat.w * 0.75, plat.y + 4, 3, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Wooden Branch
+            ctx.fillStyle = plat.type === 'crumble' ? '#7f5539' : plat.type === 'moving' ? '#4a5759' : '#582f0e';
+            ctx.beginPath();
+            ctx.roundRect(plat.x, plat.y, plat.w, plat.h, 9);
+            ctx.fill();
+
+            // Moss / Foliage Top Layer
+            ctx.fillStyle = plat.type === 'crumble' ? '#b08968' : plat.type === 'moving' ? '#52b788' : biome.foliage;
+            ctx.beginPath();
+            ctx.roundRect(plat.x + 2, plat.y, plat.w - 4, 7, 6);
+            ctx.fill();
+
+            // Crack visual lines for unstable branches
+            if (plat.type === 'crumble') {
+              ctx.strokeStyle = '#2b1407';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(plat.x + plat.w * 0.35, plat.y + 2);
+              ctx.lineTo(plat.x + plat.w * 0.45, plat.y + 13);
+              ctx.lineTo(plat.x + plat.w * 0.4, plat.y + 20);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        // 5. Checkpoints
+        for (const cp of lvl.checkpoints) {
+          ctx.fillStyle = '#6f4518';
+          ctx.fillRect(cp.x - 3, cp.y - 38, 6, 38);
+          ctx.fillStyle = cp.activated ? '#ffd166' : '#475569';
+          ctx.beginPath();
+          ctx.arc(cp.x, cp.y - 42, 9, 0, Math.PI * 2);
+          ctx.fill();
+          if (cp.activated) {
+            ctx.fillStyle = 'rgba(255, 209, 102, 0.28)';
+            ctx.beginPath();
+            ctx.arc(cp.x, cp.y - 42, 22 + Math.sin(this.globalTime * 5) * 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 6. Hazards (Thorns & Falling Acorns)
+        for (const haz of lvl.hazards) {
+          if (haz.type === 'thorns') {
+            ctx.fillStyle = '#9f1239';
+            for (let tx = 0; tx < haz.w; tx += 9) {
+              ctx.beginPath();
+              ctx.moveTo(haz.x + tx, haz.y + haz.h);
+              ctx.lineTo(haz.x + tx + 4.5, haz.y);
+              ctx.lineTo(haz.x + tx + 9, haz.y + haz.h);
+              ctx.fill();
+            }
+          }
+        }
+
+        for (const ac of lvl.fallingAcorns) {
+          ctx.fillStyle = '#7f4f24';
+          ctx.beginPath();
+          ctx.arc(ac.x, ac.y, ac.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#412712';
+          ctx.fillRect(ac.x - 9, ac.y - 9, 18, 5);
+        }
+
+        // 7. Collectibles (Golden Fruits & Magical Crystals)
+        for (const item of lvl.collectibles) {
+          if (item.collected) continue;
+          const bob = Math.sin(item.bobPhase) * 4;
+          if (item.type === 'fruit') {
+            // Golden Peach/Fruit
+            ctx.fillStyle = '#ffb703';
+            ctx.beginPath();
+            ctx.arc(item.x, item.y + bob, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#52b788';
+            ctx.beginPath();
+            ctx.ellipse(item.x + 4, item.y + bob - 10, 5, 3, -0.4, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Magical Cyan Crystal
+            ctx.save();
+            ctx.translate(item.x, item.y + bob);
+            ctx.fillStyle = '#4cc9f0';
+            ctx.beginPath();
+            ctx.moveTo(0, -13);
+            ctx.lineTo(9, 0);
+            ctx.lineTo(0, 13);
+            ctx.lineTo(-9, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#caf0f8';
+            ctx.beginPath();
+            ctx.moveTo(0, -8);
+            ctx.lineTo(4, 0);
+            ctx.lineTo(0, 8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // 8. Enemies (Birds & Owls)
+        for (const enemy of lvl.enemies) {
+          if (!enemy.alive) continue;
+          const dir = enemy.vx >= 0 ? 1 : -1;
+          const flap = Math.sin(enemy.phase * 2) * 10;
+
+          ctx.save();
+          ctx.translate(enemy.x, enemy.y);
+          ctx.scale(dir, 1);
+
+          // Body
+          ctx.fillStyle = enemy.type === 'owl' ? '#7209b7' : '#e63946';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 17, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Wing
+          ctx.fillStyle = enemy.type === 'owl' ? '#b5179e' : '#ffb703';
+          ctx.beginPath();
+          ctx.moveTo(-4, 0);
+          ctx.lineTo(-14, -12 + flap);
+          ctx.lineTo(6, -3);
+          ctx.fill();
+
+          // Eye & Beak
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.arc(9, -3, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#000';
+          ctx.beginPath();
+          ctx.arc(10, -3, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath();
+          ctx.moveTo(16, -2);
+          ctx.lineTo(24, 1);
+          ctx.lineTo(16, 4);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        // 9. Level 25 Final Guardian Boss
+        if (lvl.boss && lvl.boss.alive) {
+          const boss = lvl.boss;
+          ctx.save();
+          ctx.translate(boss.x, boss.y);
+          if (boss.hurtTimer > 0 && Math.floor(this.globalTime * 20) % 2 === 0) {
+            ctx.globalAlpha = 0.55;
+          }
+
+          const wingFlap = Math.sin(boss.phase * 2.5) * 18;
+          // Giant Wings
+          ctx.fillStyle = '#9a3412';
+          ctx.beginPath();
+          ctx.moveTo(-18, 0);
+          ctx.quadraticCurveTo(-68, -42 + wingFlap, -76, 12);
+          ctx.lineTo(-22, 14);
+          ctx.moveTo(18, 0);
+          ctx.quadraticCurveTo(68, -42 + wingFlap, 76, 12);
+          ctx.lineTo(22, 14);
+          ctx.fill();
+
+          // Armored Bark Body
+          ctx.fillStyle = '#451a03';
+          ctx.beginPath();
+          ctx.ellipse(0, 4, 36, 30, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Golden Crown Crest
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath();
+          ctx.moveTo(-20, -22);
+          ctx.lineTo(-12, -38);
+          ctx.lineTo(0, -26);
+          ctx.lineTo(12, -38);
+          ctx.lineTo(20, -22);
+          ctx.fill();
+
+          // Glowing Eyes
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(-12, -4, 5, 0, Math.PI * 2);
+          ctx.arc(12, -4, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        for (const bp of lvl.bossProjectiles) {
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(bp.x, bp.y, bp.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 10. Summit Portal / Golden Crown Goal
+        if (lvl.goal.unlocked) {
+          const gx = lvl.goal.x;
+          const gy = lvl.goal.y + Math.sin(this.globalTime * 3) * 5;
+          const glow = ctx.createRadialGradient(gx, gy, 5, gx, gy, 44);
+          glow.addColorStop(0, 'rgba(255, 224, 102, 0.9)');
+          glow.addColorStop(1, 'rgba(255, 224, 102, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(gx, gy, 44, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (lvl.goal.isCrown) {
+            // Golden Crown Icon
+            ctx.fillStyle = '#ffd166';
+            ctx.beginPath();
+            ctx.moveTo(gx - 20, gy + 12);
+            ctx.lineTo(gx - 22, gy - 10);
+            ctx.lineTo(gx - 8, gy + 2);
+            ctx.lineTo(gx, gy - 16);
+            ctx.lineTo(gx + 8, gy + 2);
+            ctx.lineTo(gx + 22, gy - 10);
+            ctx.lineTo(gx + 20, gy + 12);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            // Canopy Sun Gate
+            ctx.strokeStyle = '#ffd166';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(gx, gy, 20, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#fffbeb';
+            ctx.beginPath();
+            ctx.arc(gx, gy, 10, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 11. Cartoon Adventurer Character (Animated States)
+        this.renderPlayer(ctx);
+
+        // 12. Particles
+        for (const pt of this.particles) {
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+
+        // 13. Foreground Weather Overlay (Rain, Wind Streaks, Mist, Lightning)
+        this.renderWeather(ctx, w, h, biome);
+      }
+
+      renderPlayer(ctx) {
+        const p = this.player;
+        if (p.invulnTimer > 0 && Math.floor(this.globalTime * 18) % 2 === 0) return;
+
+        ctx.save();
+        const cx = p.x + p.w / 2;
+        const bottomY = p.y + p.h;
+        ctx.translate(cx, bottomY);
+
+        // Squash & stretch transforms
+        let scaleX = p.facing;
+        let scaleY = 1;
+        if (p.animState === 'land') {
+          scaleX = p.facing * (1 + p.landSquash * 0.22);
+          scaleY = 1 - p.landSquash * 0.2;
+        } else if (p.animState === 'jump') {
+          scaleX = p.facing * 0.88;
+          scaleY = 1.14;
+        }
+        ctx.scale(scaleX, scaleY);
+
+        const runCycle = p.animState === 'run' ? Math.sin(p.animTimer * 18) : 0;
+        const breathe = p.animState === 'idle' ? Math.sin(p.animTimer * 4) * 1.5 : 0;
+
+        // Fluttering Adventurer Scarf
+        ctx.fillStyle = '#ef476f';
+        ctx.beginPath();
+        ctx.moveTo(-4, -27 + breathe);
+        const scarfWave = Math.sin(this.globalTime * 12) * 4;
+        ctx.quadraticCurveTo(-18, -28 + scarfWave, -22, -20 - scarfWave);
+        ctx.lineTo(-14, -18);
+        ctx.closePath();
+        ctx.fill();
+
+        // Legs
+        ctx.strokeStyle = '#3d251e';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-4, -12);
+        ctx.lineTo(-5 + runCycle * 7, -1);
+        ctx.moveTo(4, -12);
+        ctx.lineTo(5 - runCycle * 7, -1);
+        ctx.stroke();
+
+        // Tunic Body
+        ctx.fillStyle = '#2ec4b6';
+        ctx.beginPath();
+        ctx.roundRect(-9, -27 + breathe, 18, 16, 6);
+        ctx.fill();
+
+        // Belt
+        ctx.fillStyle = '#ffd166';
+        ctx.fillRect(-9, -17 + breathe, 18, 3);
+
+        // Head
+        ctx.fillStyle = '#ffcdb2';
+        ctx.beginPath();
+        ctx.arc(0, -33 + breathe, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Explorer Hat
+        ctx.fillStyle = '#52b788';
+        ctx.beginPath();
+        ctx.ellipse(0, -38 + breathe, 13, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, -39 + breathe, 8, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        // Hat Feather
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.ellipse(-6, -44 + breathe, 6, 2.5, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eye
+        ctx.fillStyle = '#1d1e2c';
+        ctx.beginPath();
+        ctx.arc(4, -33 + breathe, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Arm
+        ctx.strokeStyle = '#ffcdb2';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, -24 + breathe);
+        if (p.animState === 'jump' || p.animState === 'climb' || p.animState === 'victory') {
+          ctx.lineTo(7, -35 + Math.sin(p.animTimer * 16) * 4);
+        } else {
+          ctx.lineTo(-runCycle * 7, -15);
+        }
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      renderWeather(ctx, w, h, biome) {
+        if (biome.weather === 'rain' || biome.weather === 'storm') {
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.42)';
+          ctx.lineWidth = 1.6;
+          for (const wp of this.weatherParticles) {
+            ctx.beginPath();
+            ctx.moveTo(wp.x, wp.y);
+            ctx.lineTo(wp.x + biome.wind * 0.14, wp.y + 14);
+            ctx.stroke();
+          }
+        } else {
+          ctx.fillStyle = biome.weather === 'golden' ? 'rgba(254, 240, 138, 0.65)' : 'rgba(167, 243, 208, 0.55)';
+          for (const wp of this.weatherParticles) {
+            ctx.beginPath();
+            ctx.ellipse(wp.x, wp.y, wp.size, wp.size * 0.55, wp.phase, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if (biome.weather === 'mist') {
+          const mist = ctx.createLinearGradient(0, h * 0.65, 0, h);
+          mist.addColorStop(0, 'rgba(216, 180, 254, 0)');
+          mist.addColorStop(1, 'rgba(216, 180, 254, 0.24)');
+          ctx.fillStyle = mist;
+          ctx.fillRect(0, h * 0.65, w, h * 0.35);
+        }
+
+        if (this.lightningAlpha > 0) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${this.lightningAlpha})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+    }
+
+    // Boot the game on window load
+    window.addEventListener('load', () => {
+      window.treeTopGame = new TreeTopSurvivorGame();
+    });
+  </script>
+</body>
+</html>
